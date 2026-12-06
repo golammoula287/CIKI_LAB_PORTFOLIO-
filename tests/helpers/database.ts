@@ -1,6 +1,7 @@
 import { createServer } from "node:net";
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
+import { setImmediate } from "node:timers/promises";
 import { randomUUID, randomBytes } from "node:crypto";
 import { PGlite } from "@electric-sql/pglite";
 import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
@@ -90,6 +91,8 @@ export async function testDatabase() {
     async close() {
       await db.$disconnect();
       await server.stop();
+      // The socket server schedules its final close handlers with setImmediate.
+      await setImmediate();
       await engine.close();
     },
   };

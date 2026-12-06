@@ -24,8 +24,8 @@
     color 180ms;
 }
 .admin-shell .admin-sidebar nav a[aria-current="page"] {
-  background: var(--brand-ice);
-  color: var(--brand-royal);
+  background: var(--accent-surface);
+  color: var(--brand-teal);
   font-weight: 600;
 }
 .admin-shell .admin-sidebar > small {

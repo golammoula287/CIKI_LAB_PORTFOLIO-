@@ -80,8 +80,8 @@ export function BannerGallery({ photos }: { photos: BannerPhoto[] }) {
         ) : (
           <div className="banner-photo brand-photo">
             <Image
-              src="/brand/ciki-full-logo.png"
-              alt="CIKI — Cognexa Center for Intelligence, Knowledge, and Innovation"
+              src="/brand/ciki-stacked.png"
+              alt="CIKI — Centre for Intelligence, Knowledge and Innovation"
               fill
               sizes="(max-width: 580px) 90vw, 420px"
               priority

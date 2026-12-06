@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/brand/ciki-full-logo.png" alt="CIKI — Cognexa Center for Intelligence, Knowledge, and Innovation" width="300" />
+  <img src="public/brand/ciki-stacked.png" alt="CIKI — Centre for Intelligence, Knowledge and Innovation" width="300" />
 </p>
 
 <h1 align="center">CIKI Research Community</h1>

@@ -17,13 +17,13 @@ export function Brand({
     <Link href="/" className="brand" aria-label={`${settings.labName} home`}>
       {stacked ? (
         <Image
-          src="/brand/ciki-full-logo.png"
+          src="/brand/ciki-stacked.png"
           alt=""
-          width={1800}
-          height={1050}
-          sizes="(max-width: 580px) 116px, 136px"
+          width={238}
+          height={162}
+          sizes="(max-width: 580px) 86px, 120px"
           className="nav-full-logo"
-          priority
+          preload
         />
       ) : settings.logoId ? (
         <span className="brand-icon">
@@ -32,11 +32,14 @@ export function Brand({
       ) : (
         <Image
           src={
-            inverse ? "/brand/ciki-navbar-white.png" : "/brand/ciki-navbar.png"
+            inverse
+              ? "/brand/ciki-wordmark-reversed.png"
+              : "/brand/ciki-wordmark.png"
           }
           alt=""
-          width={160}
-          height={60}
+          width={555}
+          height={200}
+          sizes="160px"
           className="brand-wordmark"
         />
       )}

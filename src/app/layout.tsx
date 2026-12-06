@@ -6,25 +6,11 @@ const inter = localFont({
   weight: "100 900",
   display: "swap",
 });
-const jakarta = localFont({
-  src: "./fonts/jakarta.woff2",
-  variable: "--font-jakarta-local",
+const manrope = localFont({
+  src: "./fonts/manrope.woff2",
+  variable: "--font-manrope-local",
   weight: "200 800",
   display: "swap",
-  preload: false,
-});
-const editorial = localFont({
-  src: [
-    { path: "./fonts/newsreader.woff2", style: "normal", weight: "200 800" },
-    {
-      path: "./fonts/newsreader-italic.woff2",
-      style: "italic",
-      weight: "200 800",
-    },
-  ],
-  variable: "--font-editorial-local",
-  display: "swap",
-  preload: false,
 });
 import "./globals.css";
 import { getSettings } from "@/server/services/content";
@@ -44,10 +30,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en"
-      className={`${inter.variable} ${jakarta.variable} ${editorial.variable}`}
-    >
+    <html lang="en" className={`${inter.variable} ${manrope.variable}`}>
       <body>
         <a href="#main" className="skip-link">
           Skip to content
