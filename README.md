@@ -14,7 +14,7 @@
 
 ## About
 
-CIKI stands for **Cognexa Center for Intelligence, Knowledge, and Innovation**. This application brings the center’s research departments, people, publications, opportunities, and photographs into one website, with a dedicated workspace for staff to manage and publish content.
+CIKI stands for **Centre for Intelligence, Knowledge and Innovation**. This application brings the center’s research departments, people, publications, opportunities, and photographs into one website, with a dedicated workspace for staff to manage and publish content.
 
 The public website, admin dashboard, authentication, and API run in **one Next.js application**, prepared for deployment to Vercel. No separate backend deployment is required.
 

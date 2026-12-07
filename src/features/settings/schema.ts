@@ -1,12 +1,32 @@
 import { z } from "zod";
 import { safeUrl } from "@/features/content/schema";
+
+export const centreNameLines = [
+  "Centre for Intelligence, Knowledge",
+  "and Innovation",
+] as const;
+export const centreName = centreNameLines.join(" ");
+const legacyCentreName =
+  /^Cognexa Center for Intelligence, Knowledge,? and Innovation$/i;
+
 export const settingsSchema = z.object({
-  labName: z.string().trim().min(2).max(80).default("CIKI"),
+  labName: z
+    .string()
+    .trim()
+    .min(2)
+    .max(80)
+    .transform((name) =>
+      legacyCentreName.test(name) || /^Cognexa$/i.test(name) ? "CIKI" : name,
+    )
+    .default("CIKI"),
   tagline: z
     .string()
     .trim()
     .max(150)
-    .default("Cognexa Center for Intelligence, Knowledge, and Innovation"),
+    .transform((tagline) =>
+      legacyCentreName.test(tagline) ? centreName : tagline,
+    )
+    .default(centreName),
   description: z
     .string()
     .trim()

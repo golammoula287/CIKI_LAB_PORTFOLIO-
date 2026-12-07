@@ -26,7 +26,7 @@ Standard transitions are 180 ms. Smooth in-page scrolling respects reduced-motio
 
 The supplied `docs/CIKI_brand_assets_blue.zip` is the source of the original PNGs copied to `public/brand/` and `src/app/icon.png`. The blue navbar logo is used by default; the supplied white-background version is used in the navy footer. No CSS logo recreation, generated logo, or color filter is used. Next.js Image optimizes delivered navbar images.
 
-Existing CMS logo overrides and lab identity settings remain supported. The default identity is CIKI — Cognexa Center for Intelligence, Knowledge, and Innovation. No saved database copy or logo choice is overwritten by the redesign.
+Existing CMS logo overrides and lab identity settings remain supported. The default identity is CIKI — Centre for Intelligence, Knowledge and Innovation. No saved database copy or logo choice is overwritten by the redesign.
 
 ## Navigation and layouts
 

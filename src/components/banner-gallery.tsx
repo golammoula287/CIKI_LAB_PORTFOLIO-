@@ -56,38 +56,26 @@ export function BannerGallery({ photos }: { photos: BannerPhoto[] }) {
       aria-label="Research image stack. Focus or hover to pause motion."
       tabIndex={photos.length > 1 ? 0 : undefined}
     >
-      <div className={`banner-photo-stage${photos.length ? "" : " is-brand"}`}>
-        {photos.length ? (
-          photos.map((photo, index) => (
-            <div
-              className="banner-photo"
-              key={photo.id}
-              style={{
-                transform: `translate(${layout[index].x}%, ${layout[index].y}%) rotate(${layout[index].angle}deg) scale(${layout[index].scale})`,
-                zIndex: layout[index].layer,
-              }}
-            >
-              <Image
-                src={`/api/media/${photo.id}`}
-                alt={photo.alt}
-                fill
-                sizes="(max-width: 580px) 90vw, 420px"
-                unoptimized
-                priority={index === 0}
-              />
-            </div>
-          ))
-        ) : (
-          <div className="banner-photo brand-photo">
+      <div className="banner-photo-stage">
+        {photos.map((photo, index) => (
+          <div
+            className="banner-photo"
+            key={photo.id}
+            style={{
+              transform: `translate(${layout[index].x}%, ${layout[index].y}%) rotate(${layout[index].angle}deg) scale(${layout[index].scale})`,
+              zIndex: layout[index].layer,
+            }}
+          >
             <Image
-              src="/brand/ciki-stacked.png"
-              alt="CIKI — Centre for Intelligence, Knowledge and Innovation"
+              src={`/api/media/${photo.id}`}
+              alt={photo.alt}
               fill
               sizes="(max-width: 580px) 90vw, 420px"
-              priority
+              unoptimized
+              priority={index === 0}
             />
           </div>
-        )}
+        ))}
       </div>
     </div>
   );

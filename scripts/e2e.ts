@@ -297,22 +297,7 @@ try {
     visitor.getByRole("img", { name: "A green test image" }),
   ).toBeVisible();
   await visitor.goto(`${origin}/`);
-  await expect(
-    visitor
-      .locator(".banner-gallery")
-      .getByRole("img", { name: "A green test image" }),
-  ).toBeVisible();
-  await expect(
-    visitor.getByRole("button", { name: "Pause motion" }),
-  ).toHaveCount(0);
-  await visitor.emulateMedia({ reducedMotion: "reduce" });
-  expect(
-    await visitor
-      .locator(".banner-photo")
-      .first()
-      .evaluate((el) => getComputedStyle(el).animationName),
-  ).toBe("none");
-  await visitor.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(visitor.locator(".banner-gallery")).toHaveCount(0);
   await page.getByRole("button", { name: "Archive", exact: true }).click();
   await expect
     .poll(async () =>
@@ -326,7 +311,7 @@ try {
     visitor.locator(`.banner-gallery img[src="/api/media/${assetId}"]`),
   ).toHaveCount(0);
   console.log(
-    "PASS banner uses published photos, supports pause/reduced motion, and excludes drafts/archives",
+    "PASS gallery publication does not add photos to the homepage banner",
   );
   console.log(
     "PASS image upload, album publication, and media privacy after archive",

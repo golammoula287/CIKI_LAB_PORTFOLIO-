@@ -2,30 +2,45 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { PublicNavigation } from "./public-navigation";
-import { defaultSettings, type SettingsData } from "@/features/settings/schema";
+import {
+  centreNameLines,
+  defaultSettings,
+  type SettingsData,
+} from "@/features/settings/schema";
 import { MediaImage } from "./media-image";
 export function Brand({
   settings = defaultSettings,
   inverse = false,
-  stacked = false,
+  horizontal = false,
 }: {
   settings?: SettingsData;
   inverse?: boolean;
-  stacked?: boolean;
+  horizontal?: boolean;
 }) {
-  return (
-    <Link href="/" className="brand" aria-label={`${settings.labName} home`}>
-      {stacked ? (
+  if (horizontal) {
+    return (
+      <Link href="/" className="brand brand-lockup">
         <Image
-          src="/brand/ciki-stacked.png"
-          alt=""
-          width={238}
-          height={162}
-          sizes="(max-width: 580px) 86px, 120px"
-          className="nav-full-logo"
+          src="/brand/ciki-wordmark.png"
+          alt="CIKI"
+          width={555}
+          height={200}
+          sizes="(max-width: 580px) 72px, 112px"
+          className="brand-lockup-mark"
           preload
         />
-      ) : settings.logoId ? (
+        <span className="brand-lockup-title">
+          {centreNameLines[0]}
+          <br />
+          {centreNameLines[1]}
+        </span>
+      </Link>
+    );
+  }
+
+  return (
+    <Link href="/" className="brand" aria-label={`${settings.labName} home`}>
+      {settings.logoId ? (
         <span className="brand-icon">
           <MediaImage id={settings.logoId} alt="" className="brand-logo" />
         </span>
@@ -61,7 +76,7 @@ export function Header({
   return (
     <header className="site-header">
       <div className="container header-inner">
-        <Brand settings={settings} stacked />
+        <Brand horizontal />
         <PublicNavigation
           labels={{
             research: settings.researchLabel,

@@ -8,6 +8,7 @@
   --action: var(--brand-teal);
   --paper: #f7f7f4;
   --line: #dbe4df;
+  --focus-ring: #757575;
   --white: #ffffff;
   --font: var(--font-inter-local), Arial, sans-serif;
   --font-heading: var(--font-manrope-local), Arial, sans-serif;
@@ -1082,9 +1083,11 @@ legend {
   }
 }
 
-/* Shared blue identity: public pages, authentication, and the CMS. */
+:focus:not(:focus-visible) {
+  outline: none;
+}
 :focus-visible {
-  outline: 3px solid var(--brand-teal);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 4px;
 }
 ::selection {
@@ -1390,7 +1393,10 @@ footer .brand small,
 .field input:focus,
 .field select:focus,
 .field textarea:focus {
-  border-color: var(--brand-teal);
+  border-color: var(--focus-ring);
+}
+.login-card input:is([type="email"], [type="password"]):focus {
+  outline: none;
 }
 input[type="checkbox"] {
   accent-color: var(--brand-teal);
@@ -1728,10 +1734,23 @@ html {
   min-height: 0;
   padding-block: 12px;
 }
-.nav-full-logo {
+.brand-lockup {
+  gap: 12px;
+  flex-shrink: 0;
+}
+.brand-lockup-mark {
   display: block;
-  width: 120px;
+  width: 112px;
   height: auto;
+}
+.brand-lockup-title {
+  max-width: 220px;
+  border-left: 1px solid var(--brand-sage);
+  padding-left: 12px;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: normal;
+  line-height: 1.25;
 }
 
 /* Compact mobile workspace and persistent public navigation. */
@@ -1749,9 +1768,18 @@ html {
   .site-header .header-inner {
     min-height: 0;
     padding-block: 8px;
+    gap: 8px;
   }
-  .site-header .nav-full-logo {
-    width: 86px;
+  .brand-lockup {
+    gap: 8px;
+  }
+  .brand-lockup-mark {
+    width: 72px;
+  }
+  .brand-lockup-title {
+    max-width: 104px;
+    padding-left: 8px;
+    font-size: 11px;
   }
   .site-header .mobile-toggle {
     min-height: 44px;

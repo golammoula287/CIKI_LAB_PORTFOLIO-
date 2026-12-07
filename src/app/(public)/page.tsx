@@ -5,6 +5,7 @@ import { getPublicContent, publicContent } from "@/server/services/content";
 import { contentMetadata } from "@/server/services/seo";
 import { ContentView } from "@/components/content-view";
 import { pageDefaults } from "@/lib/page-defaults";
+import { centreName } from "@/features/settings/schema";
 import "./home.css";
 
 export async function generateMetadata() {
@@ -12,10 +13,9 @@ export async function generateMetadata() {
   return contentMetadata("/", "Research & Discovery", home?.data);
 }
 export default async function Home() {
-  const [home, research, albums] = await Promise.all([
+  const [home, research] = await Promise.all([
     getPublicContent("PAGE", "home"),
     publicContent("DEPARTMENT", { limit: 6 }),
-    publicContent("ALBUM", { limit: 3 }),
   ]);
   const candidates = [
     ...(home?.data.photos.map((photo) => ({
@@ -25,16 +25,6 @@ export default async function Home() {
     ...(home?.data.coverId
       ? [{ id: home.data.coverId, alt: home.data.title }]
       : []),
-    ...albums.entries.flatMap((album) =>
-      album.data.photos.length
-        ? album.data.photos.map((photo) => ({
-            id: photo.assetId,
-            alt: photo.alt,
-          }))
-        : album.data.coverId
-          ? [{ id: album.data.coverId, alt: album.data.title }]
-          : [],
-    ),
   ];
   const bannerPhotos = candidates
     .filter(
@@ -49,9 +39,6 @@ export default async function Home() {
       <section className="ciki-intro">
         <div className="container intro-layout">
           <div className="intro-copy">
-            <div className="intro-kicker">
-              <span /> CIKI · A RESEARCH COMMUNITY
-            </div>
             <h1>
               {title.map((line, index) => (
                 <span key={index}>
@@ -74,13 +61,13 @@ export default async function Home() {
                 Meet the community <ArrowUpRight size={17} aria-hidden="true" />
               </Link>
             </div>
-            <p className="intro-institution">
-              Cognexa Center for Intelligence, Knowledge, and Innovation
-            </p>
+            <p className="intro-institution">{centreName}</p>
           </div>
-          <div className="intro-visual">
-            <BannerGallery photos={bannerPhotos} />
-          </div>
+          {bannerPhotos.length > 0 && (
+            <div className="intro-visual">
+              <BannerGallery photos={bannerPhotos} />
+            </div>
+          )}
         </div>
       </section>
       <nav className="home-sections" aria-label="Homepage sections">
