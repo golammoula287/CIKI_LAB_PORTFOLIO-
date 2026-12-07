@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import {
   saveContentAction,
@@ -65,15 +66,31 @@ export function ContentEditor({
     error: "",
   });
   const [sections, setSections] = useState(initial.sections);
-  const [photos, setPhotos] = useState(initial.photos);
   const kind = modules[module].kind;
+  const isHome = kind === "PAGE" && slug === "home";
+  const [photos, setPhotos] = useState(() =>
+    isHome
+      ? Array.from(
+          { length: 3 },
+          (_, index) =>
+            initial.photos[index] ?? { assetId: "", alt: "", caption: "" },
+        )
+      : initial.photos,
+  );
+  const selectedPhotos = isHome
+    ? photos.filter((photo) => photo.assetId)
+    : photos;
   return (
     <form action={action} className="panel form-stack">
       <input type="hidden" name="module" value={module} />
       <input type="hidden" name="id" value={id || ""} />
       <input type="hidden" name="version" value={version} />
       <input type="hidden" name="sections" value={JSON.stringify(sections)} />
-      <input type="hidden" name="photos" value={JSON.stringify(photos)} />
+      <input
+        type="hidden"
+        name="photos"
+        value={JSON.stringify(selectedPhotos)}
+      />
       <div className="form-grid">
         <TextField
           name="title"
@@ -331,37 +348,45 @@ export function ContentEditor({
           </button>
         </fieldset>
       )}
-      {(kind === "ALBUM" || (kind === "PAGE" && slug === "home")) && (
+      {(kind === "ALBUM" || isHome) && (
         <fieldset>
           <legend>
             {kind === "PAGE"
               ? "Banner images (up to 3)"
               : "Photos in display order"}
           </legend>
-          {kind === "PAGE" && (
+          {isHome && (
             <p className="muted">
-              Choose up to three different uploaded images. Save and publish to
-              display them together in the animated homepage banner. Their order
-              controls placement.
+              Choose up to three images from the{" "}
+              <Link href="/admin/media" className="back-link">
+                Media Library
+              </Link>
+              . Save and publish to display them in this order.
             </p>
           )}
           {photos.map((photo, index) => (
             <div className="repeat-row" key={index}>
               <label className="field">
-                Image
+                {isHome ? `Image ${index + 1}` : "Image"}
                 <select
-                  aria-label="Image"
-                  required
+                  aria-label={isHome ? `Image ${index + 1}` : "Image"}
+                  required={!isHome}
                   value={photo.assetId}
                   onChange={(e) =>
                     setPhotos(
                       photos.map((p, i) =>
-                        i === index ? { ...p, assetId: e.target.value } : p,
+                        i !== index
+                          ? p
+                          : e.target.value || !isHome
+                            ? { ...p, assetId: e.target.value }
+                            : { assetId: "", alt: "", caption: "" },
                       ),
                     )
                   }
                 >
-                  <option value="">Choose an image</option>
+                  <option value="">
+                    {isHome ? "No image selected" : "Choose an image"}
+                  </option>
                   {media.map((m) => (
                     <option key={m.id} value={m.id}>
                       {m.label}
@@ -372,7 +397,8 @@ export function ContentEditor({
               <label className="field">
                 Alt text
                 <input
-                  required
+                  disabled={isHome && !photo.assetId}
+                  required={!isHome || Boolean(photo.assetId)}
                   value={photo.alt}
                   onChange={(e) =>
                     setPhotos(
@@ -386,6 +412,7 @@ export function ContentEditor({
               <label className="field">
                 Caption
                 <input
+                  disabled={isHome && !photo.assetId}
                   value={photo.caption}
                   onChange={(e) =>
                     setPhotos(
@@ -400,7 +427,7 @@ export function ContentEditor({
                 <button
                   className="button secondary"
                   type="button"
-                  disabled={index === 0}
+                  disabled={index === 0 || (isHome && !photo.assetId)}
                   onClick={() => {
                     const next = [...photos];
                     [next[index - 1], next[index]] = [
@@ -412,28 +439,32 @@ export function ContentEditor({
                 >
                   Move up
                 </button>
-                <button
-                  type="button"
-                  className="button secondary"
-                  onClick={() =>
-                    setPhotos(photos.filter((_, i) => i !== index))
-                  }
-                >
-                  Remove photo {index + 1}
-                </button>
+                {!isHome && (
+                  <button
+                    type="button"
+                    className="button secondary"
+                    onClick={() =>
+                      setPhotos(photos.filter((_, i) => i !== index))
+                    }
+                  >
+                    Remove photo {index + 1}
+                  </button>
+                )}
               </div>
             </div>
           ))}
-          <button
-            type="button"
-            className="button secondary"
-            disabled={photos.length >= (kind === "PAGE" ? 3 : 100)}
-            onClick={() =>
-              setPhotos([...photos, { assetId: "", alt: "", caption: "" }])
-            }
-          >
-            Add photo +
-          </button>
+          {!isHome && (
+            <button
+              type="button"
+              className="button secondary"
+              disabled={photos.length >= 100}
+              onClick={() =>
+                setPhotos([...photos, { assetId: "", alt: "", caption: "" }])
+              }
+            >
+              Add photo +
+            </button>
+          )}
         </fieldset>
       )}
       <p className="muted">

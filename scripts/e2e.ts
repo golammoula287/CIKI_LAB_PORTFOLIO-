@@ -343,20 +343,16 @@ try {
   const bannerEditor = page.getByRole("group", {
     name: "Banner images (up to 3)",
   });
+  await expect(bannerEditor.getByRole("combobox")).toHaveCount(3);
   for (let index = 0; index < 3; index++) {
-    await bannerEditor.getByRole("button", { name: "Add photo +" }).click();
     await bannerEditor
-      .getByLabel("Image", { exact: true })
-      .nth(index)
+      .getByLabel(`Image ${index + 1}`, { exact: true })
       .selectOption(bannerAssetIds[index]);
     await bannerEditor
       .getByLabel("Alt text", { exact: true })
       .nth(index)
       .fill(`Banner research photo ${index + 1}`);
   }
-  await expect(
-    bannerEditor.getByRole("button", { name: "Add photo +" }),
-  ).toBeDisabled();
   await page.getByRole("button", { name: "Save private draft" }).click();
   await page.waitForURL(/\?saved=1$/);
   await visitor.goto(`${origin}/`);
