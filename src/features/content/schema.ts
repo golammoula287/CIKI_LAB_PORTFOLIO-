@@ -59,6 +59,18 @@ export const slugSchema = z
     /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
     "Use lowercase words separated by hyphens.",
   );
+const bannerLinkSchema = z
+  .string()
+  .trim()
+  .max(500)
+  .default("")
+  .refine(
+    (value) =>
+      !value ||
+      (value.startsWith("/") && !value.startsWith("//")) ||
+      safeUrl.safeParse(value).success,
+    "Use a safe internal path or website URL.",
+  );
 export const safeUrl = z.union([
   z.literal(""),
   z
@@ -86,12 +98,28 @@ export const contentSchema = z.object({
   advisory: z.boolean().default(false),
   departmentIds: z.array(z.string().max(100)).max(30).default([]),
   email: z.union([z.literal(""), z.email()]).default(""),
+  phone: z.string().trim().max(50).default(""),
+  orcid: z
+    .union([
+      z.literal(""),
+      z
+        .string()
+        .trim()
+        .regex(/^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/i, "Enter a valid ORCID iD."),
+    ])
+    .default(""),
   website: safeUrl.default(""),
   coverId: z.string().max(100).default(""),
   eligibility: text.default(""),
   benefits: text.default(""),
   howToApply: text.default(""),
   applyUrl: safeUrl.default(""),
+  positionType: short.default(""),
+  location: short.default(""),
+  workMode: short.default(""),
+  hoursPerWeek: short.default(""),
+  compensation: short.default(""),
+  responsibilities: text.default(""),
   deadline: z.union([z.literal(""), z.iso.datetime()]).default(""),
   closed: z.boolean().default(false),
   eventDate: z.union([z.literal(""), z.iso.date()]).default(""),
@@ -99,7 +127,10 @@ export const contentSchema = z.object({
     .array(
       z.object({
         assetId: z.string().min(1).max(100),
+        mobileAssetId: z.string().max(100).default(""),
+        link: bannerLinkSchema,
         alt: short.min(1),
+        title: short.default(""),
         caption: short.default(""),
       }),
     )
@@ -133,6 +164,8 @@ export function parseContent(kind: Kind, value: unknown): ContentData {
               advisory: parsed.advisory,
               departmentIds: parsed.departmentIds,
               email: parsed.email,
+              phone: parsed.phone,
+              orcid: parsed.orcid,
               website: parsed.website,
               coverId: parsed.coverId,
             }
@@ -143,6 +176,12 @@ export function parseContent(kind: Kind, value: unknown): ContentData {
                 benefits: parsed.benefits,
                 howToApply: parsed.howToApply,
                 applyUrl: parsed.applyUrl,
+                positionType: parsed.positionType,
+                location: parsed.location,
+                workMode: parsed.workMode,
+                hoursPerWeek: parsed.hoursPerWeek,
+                compensation: parsed.compensation,
+                responsibilities: parsed.responsibilities,
                 deadline: parsed.deadline,
                 closed: parsed.closed,
               }
@@ -158,7 +197,10 @@ export function parseContent(kind: Kind, value: unknown): ContentData {
 export function mediaIds(data: ContentData) {
   return [
     ...new Set(
-      [data.coverId, ...data.photos.map((p) => p.assetId)].filter(Boolean),
+      [
+        data.coverId,
+        ...data.photos.flatMap((photo) => [photo.assetId, photo.mobileAssetId]),
+      ].filter(Boolean),
     ),
   ];
 }

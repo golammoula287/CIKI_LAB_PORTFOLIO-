@@ -1,8 +1,11 @@
 "use client";
 import { useActionState, useState } from "react";
+import Link from "next/link";
+import { useActionToast } from "@/components/admin-toaster";
 import {
   saveAchievement,
   changePublication,
+  changeAchievementFromList,
 } from "@/server/actions/achievements";
 import { statuses } from "./schema";
 import type { Choice } from "@/features/content/editor";
@@ -22,6 +25,48 @@ export type EditorValue = {
   authorEntries?: { name: string; affiliation: string; personId: string }[];
   departmentIds?: string[];
 };
+
+export function AchievementListActions({
+  id,
+  version,
+  canManage,
+  published,
+  hasPublished,
+  archived,
+}: {
+  id: string;
+  version: number;
+  canManage: boolean;
+  published: boolean;
+  hasPublished: boolean;
+  archived: boolean;
+}) {
+  const [state, action, pending] = useActionState(changeAchievementFromList, {
+    error: "",
+  });
+  useActionToast(state);
+  return (
+    <div className="people-row-actions">
+      <Link className="button secondary" href={`/admin/achievements/${id}`}>Edit</Link>
+      {(["draft", "publish"] as const).map((operation) => (
+        <form action={action} key={operation}>
+          <input name="id" type="hidden" value={id} />
+          <input name="version" type="hidden" value={version} />
+          <button
+            className={`button ${operation === "publish" ? "primary" : "secondary"}`}
+            name="operation"
+            value={operation}
+            disabled={pending || !canManage || archived || (operation === "draft" ? !hasPublished : published)}
+          >
+            {pending ? "Saving…" : operation === "draft" ? "Make draft" : "Publish"}
+          </button>
+        </form>
+      ))}
+      {archived && <span className="badge">Archived</span>}
+      {state.error && <span className="form-error">{state.error}</span>}
+    </div>
+  );
+}
 export function AchievementEditor({
   initial,
   allowPublish,
@@ -36,6 +81,7 @@ export function AchievementEditor({
   const [state, action, pending] = useActionState(saveAchievement, {
     error: "",
   });
+  useActionToast(state);
   const [type, setType] = useState(initial.type);
   const [authors, setAuthors] = useState(
     initial.authorEntries?.length
@@ -291,6 +337,7 @@ export function PublicationActions({
   const [state, action, pending] = useActionState(changePublication, {
     error: "",
   });
+  useActionToast(state);
   return (
     <form action={action}>
       <input name="id" value={id} type="hidden" />

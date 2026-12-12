@@ -326,6 +326,40 @@ export async function seedDemoContent(
       },
       "draft",
     );
+
+    const home = await db.contentRecord.findUnique({
+      where: { kind_slug: { kind: "PAGE", slug: "home" } },
+      include: { revisions: { orderBy: { version: "desc" }, take: 1 } },
+    });
+    if (
+      home &&
+      home.version === 1 &&
+      !home.publishedRevisionId &&
+      home.revisions[0]?.createdBy === "system-seed"
+    ) {
+      const homeData = parseContent("PAGE", home.revisions[0].payload);
+      const id = await saveContent(db, owner.id, {
+        id: home.id,
+        version: home.version,
+        kind: "PAGE",
+        slug: "home",
+        data: {
+          ...homeData,
+          coverId: "",
+          photos,
+        },
+      });
+      const savedHome = await db.contentRecord.findUniqueOrThrow({
+        where: { id },
+      });
+      await publishContent(db, owner.id, {
+        id,
+        version: savedHome.version,
+        operation: "publish",
+      });
+      created.push("page:home-banner");
+      report("Added generated demonstration images to the untouched home page.");
+    }
   }
   for (const slug of [
     "about",

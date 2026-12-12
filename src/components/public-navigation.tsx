@@ -19,11 +19,27 @@ export function PublicNavigation({ labels }: { labels: Labels }) {
   const root = useRef<HTMLDivElement>(null);
   const peopleButton = useRef<HTMLButtonElement>(null);
   const mobileButton = useRef<HTMLButtonElement>(null);
+  const mobileDialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const desktop = window.matchMedia("(min-width: 961px)");
+    const dismissOnDesktop = () => {
+      if (desktop.matches) mobileDialog.current?.close();
+    };
+    desktop.addEventListener("change", dismissOnDesktop);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      desktop.removeEventListener("change", dismissOnDesktop);
+    };
+  }, [mobileOpen]);
   useEffect(() => {
     function dismiss(event: PointerEvent) {
       if (!root.current?.contains(event.target as Node)) {
         setPeopleOpen(false);
         setMobileOpen(false);
+        mobileDialog.current?.close();
       }
     }
     document.addEventListener("pointerdown", dismiss);
@@ -32,6 +48,7 @@ export function PublicNavigation({ labels }: { labels: Labels }) {
   function close() {
     setPeopleOpen(false);
     setMobileOpen(false);
+    mobileDialog.current?.close();
   }
   function link(href: string, label: string) {
     return (
@@ -58,7 +75,7 @@ export function PublicNavigation({ labels }: { labels: Labels }) {
             setPeopleOpen(false);
             peopleButton.current?.focus();
           } else if (mobileOpen) {
-            setMobileOpen(false);
+            close();
             mobileButton.current?.focus();
           }
         }
@@ -71,8 +88,13 @@ export function PublicNavigation({ labels }: { labels: Labels }) {
         ref={mobileButton}
         className="mobile-toggle"
         aria-expanded={mobileOpen}
-        aria-controls="public-navigation"
-        onClick={() => setMobileOpen(!mobileOpen)}
+        aria-controls="mobile-menu-dialog"
+        aria-haspopup="dialog"
+        onClick={() => {
+          setPeopleOpen(false);
+          mobileDialog.current?.showModal();
+          setMobileOpen(true);
+        }}
       >
         {mobileOpen ? (
           <X size={19} aria-hidden="true" />
@@ -83,8 +105,8 @@ export function PublicNavigation({ labels }: { labels: Labels }) {
       </button>
       <nav
         id="public-navigation"
-        className={`public-navigation${mobileOpen ? " is-open" : ""}`}
-        aria-label={mobileOpen ? "Mobile navigation" : "Main navigation"}
+        className="public-navigation"
+        aria-label="Main navigation"
       >
         {link("/research", labels.research)}
         {link("/achievements", labels.achievements)}
@@ -138,6 +160,46 @@ export function PublicNavigation({ labels }: { labels: Labels }) {
           Get in touch <ArrowUpRight size={15} aria-hidden="true" />
         </Link>
       </nav>
+      <dialog
+        ref={mobileDialog}
+        id="mobile-menu-dialog"
+        className="mobile-menu-dialog"
+        aria-labelledby="mobile-menu-title"
+        onClose={() => setMobileOpen(false)}
+        onCancel={close}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) close();
+        }}
+      >
+        <div className="mobile-menu-sheet">
+          <div className="mobile-menu-heading">
+            <div>
+              <span className="eyebrow">EXPLORE CIKI</span>
+              <h2 id="mobile-menu-title">Navigation</h2>
+            </div>
+            <button
+              type="button"
+              onClick={close}
+              aria-label="Close menu"
+              autoFocus
+            >
+              <X size={22} aria-hidden="true" />
+            </button>
+          </div>
+          <nav aria-label="Mobile navigation" className="mobile-menu-links">
+            {link("/", "Home")}
+            {link("/research", labels.research)}
+            {link("/achievements", labels.achievements)}
+            {link("/members", "Members")}
+            {link("/advisory-panel", "Advisory panel")}
+            {link("/gallery", "Photo gallery")}
+            {link("/recruitment", labels.recruitment)}
+            {link("/about", labels.about)}
+            {link("/policies", "Research ethics & policy")}
+            {link("/contact", "Contact")}
+          </nav>
+        </div>
+      </dialog>
     </div>
   );
 }

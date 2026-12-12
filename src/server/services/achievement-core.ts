@@ -106,7 +106,7 @@ export async function publishAchievementRecord(
   input: {
     id: string;
     version: number;
-    operation: "publish" | "archive" | "restore";
+    operation: "publish" | "draft" | "archive" | "restore";
   },
 ) {
   return db.$transaction(async (tx) => {
@@ -166,7 +166,9 @@ export async function publishAchievementRecord(
           ? { slug, publishedRevisionId: r.id }
           : input.operation === "archive"
             ? { archivedAt: new Date() }
-            : { archivedAt: null, publishedRevisionId: null }),
+            : input.operation === "restore"
+              ? { archivedAt: null, publishedRevisionId: null }
+              : { publishedRevisionId: null }),
       },
     });
     if (!changed.count)

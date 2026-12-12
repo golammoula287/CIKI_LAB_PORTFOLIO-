@@ -9,7 +9,7 @@ import {
   publishAchievementRecord,
 } from "@/server/services/achievement-core";
 import { actionError } from "@/server/services/permissions";
-export type SaveResult = { error: string };
+export type SaveResult = { error: string; success?: string };
 export async function saveAchievement(
   _previous: SaveResult,
   form: FormData,
@@ -47,7 +47,7 @@ export async function changePublication(
   const user = await requireStaff();
   const id = String(form.get("id"));
   const operation = z
-    .enum(["publish", "archive", "restore"])
+    .enum(["publish", "draft", "archive", "restore"])
     .safeParse(form.get("operation"));
   if (!operation.success) return { error: "Unknown action." };
   try {
@@ -60,5 +60,35 @@ export async function changePublication(
     return { error: actionError(error) };
   }
   revalidatePath("/", "layout");
+  revalidatePath("/admin", "layout");
   redirect(`/admin/achievements/${id}?published=1`);
+}
+
+export async function changeAchievementFromList(
+  _previous: SaveResult,
+  form: FormData,
+): Promise<SaveResult> {
+  const user = await requireStaff();
+  const id = String(form.get("id"));
+  const operation = z.enum(["publish", "draft"]).safeParse(form.get("operation"));
+  if (!operation.success) return { error: "Unknown action." };
+  try {
+    await publishAchievementRecord(getDb(), user.id, {
+      id,
+      version: Number(form.get("version")),
+      operation: operation.data,
+    });
+  } catch (error) {
+    return { error: actionError(error) };
+  }
+  revalidatePath("/", "layout");
+  revalidatePath("/admin/achievements");
+  revalidatePath("/admin", "layout");
+  return {
+    error: "",
+    success:
+      operation.data === "publish"
+        ? "Achievement published."
+        : "Achievement moved to draft.",
+  };
 }

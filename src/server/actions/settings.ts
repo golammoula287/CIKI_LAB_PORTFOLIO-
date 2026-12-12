@@ -31,6 +31,7 @@ export async function saveSettingsAction(
     };
   }
   revalidatePath("/", "layout");
+  revalidatePath("/admin", "layout");
   return { error: "", success: "Settings published." };
 }
 export async function saveCategoryAction(
@@ -45,7 +46,8 @@ export async function saveCategoryAction(
         label: z.string().trim().min(2).max(100),
         key: z
           .string()
-          .regex(/^[a-z0-9-]+$/)
+          .min(2)
+          .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
           .max(100),
         sortOrder: z.coerce.number().int().min(0).max(10000),
       })
@@ -84,5 +86,46 @@ export async function saveCategoryAction(
     };
   }
   revalidatePath("/", "layout");
+  revalidatePath("/admin", "layout");
+  revalidatePath("/admin/categories");
   return { error: "", success: "Category saved." };
+}
+
+export async function deleteCategoryAction(
+  _state: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const user = await requireStaff();
+  const id = String(form.get("id") || "");
+  if (!id) return { error: "Select a category to delete." };
+  try {
+    await getDb().$transaction(async (tx) => {
+      await actorIn(tx, user.id, "publish");
+      const category = await tx.membershipCategory.findUnique({
+        where: { id },
+      });
+      if (!category) throw new UserFacingError("Category no longer exists.");
+      const references = await tx.contentRevision.count({
+        where: { categoryId: id },
+      });
+      if (references > 0)
+        throw new UserFacingError(
+          "This category is used by People profiles or their revision history. Reassign those profiles before deleting it.",
+        );
+      await tx.membershipCategory.delete({ where: { id } });
+      await tx.auditEvent.create({
+        data: {
+          actorId: user.id,
+          entityId: id,
+          operation: "MEMBERSHIP_CATEGORY_DELETED",
+        },
+      });
+    });
+  } catch (error) {
+    return { error: actionError(error) };
+  }
+  revalidatePath("/", "layout");
+  revalidatePath("/admin", "layout");
+  revalidatePath("/admin/categories");
+  return { error: "", success: "Category deleted." };
 }

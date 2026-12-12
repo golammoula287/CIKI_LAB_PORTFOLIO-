@@ -1,5 +1,6 @@
 "use client";
 import { useActionState, useEffect, useState, useRef } from "react";
+import { useActionToast, useAdminToast } from "@/components/admin-toaster";
 import {
   issueStaffLink,
   acceptStaffLink,
@@ -16,11 +17,6 @@ function Feedback({ state }: { state: { error: string; success?: string } }) {
           {state.error}
         </p>
       )}
-      {state.success && (
-        <p className="notice" role="status">
-          {state.success}
-        </p>
-      )}
     </>
   );
 }
@@ -28,6 +24,7 @@ export function InviteForm() {
   const [state, action, pending] = useActionState(issueStaffLink, {
     error: "",
   });
+  useActionToast(state);
   return (
     <form action={action} className="panel form-stack">
       <h2>Invite staff or issue a recovery link</h2>
@@ -81,6 +78,7 @@ export function StaffEditor({
   const [state, action, pending] = useActionState(updateStaffAction, {
     error: "",
   });
+  useActionToast(state);
   return (
     <form action={action} className="panel form-stack">
       <h3>{user.name}</h3>
@@ -109,6 +107,7 @@ export function RevokeGrant({ id }: { id: string }) {
   const [state, action, pending] = useActionState(revokeGrantAction, {
     error: "",
   });
+  useActionToast(state);
   return (
     <form action={action}>
       <input name="id" type="hidden" value={id} />
@@ -164,6 +163,7 @@ export function AcceptInvite() {
 export function ChangePassword() {
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
+  const toast = useAdminToast();
   return (
     <form
       className="panel form-stack"
@@ -189,9 +189,16 @@ export function ChangePassword() {
               ? "Password change failed. Check your current password and use at least 12 characters."
               : "Password changed. Other sessions were revoked.",
           );
+          toast(
+            result.error ? "error" : "success",
+            result.error
+              ? "Password change failed. Check your current password and use at least 12 characters."
+              : "Password changed. Other sessions were revoked.",
+          );
           if (!result.error) form.reset();
         } catch {
           setMessage("Password change is unavailable. Try again.");
+          toast("error", "Password change is unavailable. Try again.");
         } finally {
           setPending(false);
         }

@@ -41,7 +41,9 @@ export default async function Detail({
     publicContent("DEPARTMENT", { limit: 1000 }),
   ]);
   return (
-    <div className="container page-section narrow">
+    <div
+      className={`container page-section${kind === "PERSON" ? "" : " narrow"}`}
+    >
       <Link className="back-link" href={`/${section}`}>
         ← {section}
       </Link>
@@ -50,7 +52,16 @@ export default async function Detail({
         title={entry.data.title}
         description=""
       />
-      <ContentView kind={kind} data={entry.data} timezone={settings.timezone} />
+      <ContentView
+        kind={kind}
+        data={entry.data}
+        timezone={settings.timezone}
+        recordId={kind === "POSITION" ? entry.id : undefined}
+        applicationDepartments={departments.entries.map((department) => ({
+          id: department.id,
+          label: department.data.title,
+        }))}
+      />
       {entry.data.departmentIds.length > 0 && (
         <section>
           <h2>Research departments</h2>

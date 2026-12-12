@@ -12,6 +12,7 @@ import {
   type SearchParams,
 } from "@/lib/pagination";
 import type { Prisma } from "@/generated/prisma/client";
+import { ContentListActions } from "@/features/content/editor";
 export default async function ContentList({
   params,
   searchParams,
@@ -19,7 +20,7 @@ export default async function ContentList({
   params: Promise<{ module: string }>;
   searchParams: Promise<SearchParams>;
 }) {
-  await requireStaff();
+  const user = await requireStaff();
   const { module } = await params;
   if (!isModule(module)) notFound();
   const config = modules[module];
@@ -60,16 +61,37 @@ export default async function ContentList({
     }),
     db.contentRecord.count({ where }),
   ]);
+  const applicationCount =
+    module === "recruitment" && user.role !== "EDITOR"
+      ? await db.recruitmentApplication.count()
+      : 0;
   return (
     <>
       <div className="admin-heading">
         <div>
-          <h1>{config.label}</h1>
+          <h1>
+            {module === "recruitment" ? "Recruitment Portal" : config.label}
+          </h1>
           <p>Prepare drafts, preview, publish, and archive.</p>
         </div>
-        <Link className="button primary" href={`/admin/${module}/new`}>
-          New {config.singular} +
-        </Link>
+        <div className="admin-list-actions">
+          {module === "recruitment" && user.role !== "EDITOR" && (
+            <Link className="button secondary" href="/admin/applications">
+              Applications ({applicationCount})
+            </Link>
+          )}
+          {module === "recruitment" && (
+            <Link
+              className="button secondary"
+              href="/admin/recruitment/new?template=trainee"
+            >
+              Start trainee advert
+            </Link>
+          )}
+          <Link className="button primary" href={`/admin/${module}/new`}>
+            New {config.singular} +
+          </Link>
+        </div>
       </div>
       <form className="filter-form">
         <label className="field">
@@ -96,6 +118,7 @@ export default async function ContentList({
                 <th>Address</th>
                 <th>State</th>
                 <th>Updated</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -120,6 +143,17 @@ export default async function ContentList({
                     {e.updatedAt.toLocaleDateString("en-GB", {
                       timeZone: "UTC",
                     })}
+                  </td>
+                  <td>
+                    <ContentListActions
+                      module={module}
+                      id={e.id}
+                      version={e.version}
+                      canPublish={user.role !== "EDITOR"}
+                      published={e.publishedRevisionId === e.revisions[0]?.id}
+                      hasPublished={Boolean(e.publishedRevisionId)}
+                      archived={Boolean(e.archivedAt)}
+                    />
                   </td>
                 </tr>
               ))}

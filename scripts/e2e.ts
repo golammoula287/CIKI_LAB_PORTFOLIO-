@@ -563,10 +563,13 @@ try {
   await expect(
     visitor.getByRole("navigation", { name: "Mobile navigation" }),
   ).toBeVisible();
+  await expect(
+    visitor.getByRole("button", { name: "Close menu", exact: true }),
+  ).toBeFocused();
+  await visitor.screenshot({ path: "test-results/mobile-menu.png" });
   expect(pageErrors).toEqual([]);
-  await visitor.locator(".nav-trigger").click();
   await visitor
-    .locator(".people-dropdown")
+    .getByRole("navigation", { name: "Mobile navigation" })
     .getByRole("link", { name: /Advisory panel/ })
     .click();
   await visitor.waitForURL(`${origin}/advisory-panel`);
@@ -574,6 +577,19 @@ try {
     "aria-expanded",
     "false",
   );
+  await visitor.getByRole("button", { name: "Menu", exact: true }).click();
+  await expect(visitor.locator("body")).toHaveCSS("overflow", "hidden");
+  await visitor.keyboard.press("Escape");
+  await expect(visitor.getByRole("dialog")).not.toBeVisible();
+  await expect(visitor.locator(".mobile-toggle")).toBeFocused();
+  await visitor.getByRole("button", { name: "Menu", exact: true }).click();
+  await visitor
+    .getByRole("button", { name: "Close menu", exact: true })
+    .click();
+  await expect(visitor.getByRole("dialog")).not.toBeVisible();
+  expect(
+    await visitor.locator("body").evaluate((body) => body.style.overflow),
+  ).not.toBe("hidden");
   console.log(
     "PASS mobile layout, navigation, screenshots, and no browser runtime errors",
   );

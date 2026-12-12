@@ -6,6 +6,7 @@ import { contentMetadata } from "@/server/services/seo";
 import { ContentView } from "@/components/content-view";
 import { pageDefaults } from "@/lib/page-defaults";
 import { centreName } from "@/features/settings/schema";
+import { getPublishedAchievements } from "@/server/services/achievements";
 import "./home.css";
 
 export async function generateMetadata() {
@@ -13,17 +14,32 @@ export async function generateMetadata() {
   return contentMetadata("/", "Research & Discovery", home?.data);
 }
 export default async function Home() {
-  const [home, research] = await Promise.all([
-    getPublicContent("PAGE", "home"),
-    publicContent("DEPARTMENT", { limit: 6 }),
-  ]);
+  const [home, research, members, achievements, opportunities] =
+    await Promise.all([
+      getPublicContent("PAGE", "home"),
+      publicContent("DEPARTMENT", { limit: 6 }),
+      publicContent("PERSON", { advisory: false, limit: 1 }),
+      getPublishedAchievements({}, 1),
+      publicContent("POSITION", { open: true, limit: 1 }),
+    ]);
   const candidates = [
     ...(home?.data.photos.map((photo) => ({
       id: photo.assetId,
+      mobileId: photo.mobileAssetId,
       alt: photo.alt,
+      title: photo.title,
+      link: photo.link || "",
     })) || []),
     ...(home?.data.coverId
-      ? [{ id: home.data.coverId, alt: home.data.title }]
+      ? [
+          {
+            id: home.data.coverId,
+            mobileId: "",
+            alt: home.data.title,
+            title: "",
+            link: "",
+          },
+        ]
       : []),
   ];
   const bannerPhotos = candidates
@@ -33,41 +49,38 @@ export default async function Home() {
         index,
     )
     .slice(0, 3);
-  const title = (home?.data.title || pageDefaults.home.title).split("\n");
   return (
     <div className="ciki-home">
-      <section className="ciki-intro">
-        <div className="container intro-layout">
-          <div className="intro-copy">
-            <h1>
-              {title.map((line, index) => (
-                <span key={index}>
-                  {index === title.length - 1 && title.length > 1 ? (
-                    <em>{line}</em>
-                  ) : (
-                    line
-                  )}
-                </span>
-              ))}
-            </h1>
-            <p className="intro-description">
-              {home?.data.summary || pageDefaults.home.description}
-            </p>
-            <div className="intro-actions">
-              <a href="#research-areas" className="button primary">
-                Explore our research <ArrowDown size={16} aria-hidden="true" />
-              </a>
-              <Link href="/members" className="intro-link">
-                Meet the community <ArrowUpRight size={17} aria-hidden="true" />
-              </Link>
-            </div>
-            <p className="intro-institution">{centreName}</p>
-          </div>
+      <section className="home-opening" aria-label="CIKI at a glance">
+        <div className="ciki-intro">
           {bannerPhotos.length > 0 && (
-            <div className="intro-visual">
-              <BannerGallery photos={bannerPhotos} />
+            <div className="intro-background">
+              <BannerGallery
+                photos={bannerPhotos}
+                fallbackTitle={home?.data.title || pageDefaults.home.title}
+                description={home?.data.summary || pageDefaults.home.description}
+                institution={centreName}
+              />
             </div>
           )}
+        </div>
+        <div className="container home-impact">
+          <Link href="/members" className="home-impact-item">
+            <strong>{members.total}</strong>
+            <span>Community members</span>
+          </Link>
+          <Link href="/research" className="home-impact-item">
+            <strong>{research.total}</strong>
+            <span>Research areas</span>
+          </Link>
+          <Link href="/achievements" className="home-impact-item">
+            <strong>{achievements.total}</strong>
+            <span>Research outputs</span>
+          </Link>
+          <Link href="/recruitment" className="home-impact-item">
+            <strong>{opportunities.total}</strong>
+            <span>Open opportunities</span>
+          </Link>
         </div>
       </section>
       <nav className="home-sections" aria-label="Homepage sections">

@@ -134,21 +134,32 @@ enum ContentKind {
   ALBUM
 }
 
+enum RecruitmentApplicationStatus {
+  NEW
+  REVIEWING
+  SHORTLISTED
+  INTERVIEW
+  REJECTED
+  HIRED
+}
+
 model ContentRecord {
-  id                     String                  @id @default(cuid())
-  kind                   ContentKind
-  slug                   String
-  version                Int                     @default(1)
-  publishedRevisionId    String?                 @unique
-  publishedRevision      ContentRevision?        @relation("ContentPublished", fields: [publishedRevisionId], references: [id], onDelete: Restrict)
-  revisions              ContentRevision[]       @relation("ContentHistory")
-  archivedAt             DateTime?
-  createdAt              DateTime                @default(now())
-  updatedAt              DateTime                @updatedAt
-  incoming               ContentLink[]
-  achievementDepartments AchievementDepartment[]
-  authorEntries          AchievementAuthor[]
-  redirects              ContentRedirect[]
+  id                      String                   @id @default(cuid())
+  kind                    ContentKind
+  slug                    String
+  version                 Int                      @default(1)
+  publishedRevisionId     String?                  @unique
+  publishedRevision       ContentRevision?         @relation("ContentPublished", fields: [publishedRevisionId], references: [id], onDelete: Restrict)
+  revisions               ContentRevision[]        @relation("ContentHistory")
+  archivedAt              DateTime?
+  createdAt               DateTime                 @default(now())
+  updatedAt               DateTime                 @updatedAt
+  incoming                ContentLink[]
+  achievementDepartments  AchievementDepartment[]
+  authorEntries           AchievementAuthor[]
+  redirects               ContentRedirect[]
+  applications            RecruitmentApplication[] @relation("PositionApplications")
+  applicationPersonDrafts RecruitmentApplication[] @relation("ApplicationPersonDraft")
 
   @@unique([kind, slug])
   @@index([kind, archivedAt])
@@ -181,6 +192,41 @@ model ContentRevision {
   @@index([sortOrder])
   @@index([categoryId, advisory])
   @@index([closed, deadline])
+}
+
+model RecruitmentApplication {
+  id                      String                       @id @default(cuid())
+  positionId              String
+  position                ContentRecord                @relation("PositionApplications", fields: [positionId], references: [id], onDelete: Restrict)
+  personDraftId           String?                      @unique
+  personDraft             ContentRecord?               @relation("ApplicationPersonDraft", fields: [personDraftId], references: [id], onDelete: SetNull)
+  positionTitle           String
+  applicantName           String
+  email                   String
+  phone                   String
+  location                String
+  education               String
+  experience              String
+  profileSummary          String                       @default("")
+  orcid                   String                       @default("")
+  researchInterests       String                       @default("")
+  departmentIds           String[]                     @default([])
+  availability            String                       @default("")
+  compensationExpectation String                       @default("")
+  linkedinUrl             String
+  portfolioUrl            String
+  coverLetter             String
+  resumeName              String?
+  resumeType              String?
+  resumeData              Bytes?
+  status                  RecruitmentApplicationStatus @default(NEW)
+  consentAt               DateTime
+  createdAt               DateTime                     @default(now())
+  updatedAt               DateTime                     @updatedAt
+
+  @@index([positionId, createdAt])
+  @@index([status, createdAt])
+  @@index([email, createdAt])
 }
 
 model ContentLink {

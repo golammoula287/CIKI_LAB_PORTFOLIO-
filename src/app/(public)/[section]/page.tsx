@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { PageHeading, EmptyState } from "@/components/page-heading";
 import { ContentView } from "@/components/content-view";
+import { PeopleFilters } from "@/features/content/people-filters";
 import { MediaImage } from "@/components/media-image";
 import { Pagination } from "@/components/pagination";
 import {
@@ -74,35 +75,13 @@ export default async function ContentPage({
     ]);
     extra = (
       <>
-        <form className="filter-form">
-          <label className="field">
-            Search people
-            <input name="q" defaultValue={q} />
-          </label>
-          <label className="field">
-            Membership
-            <select name="category" defaultValue={category}>
-              <option value="">All categories</option>
-              {categories.map((c) => (
-                <option value={c.id} key={c.id}>
-                  {c.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="field">
-            Department
-            <select name="department" defaultValue={department}>
-              <option value="">All departments</option>
-              {departments.entries.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.data.title}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button className="button secondary">Filter</button>
-        </form>
+        <PeopleFilters
+          categories={categories.map((item) => ({ id: item.id, label: item.label }))}
+          departments={departments.entries.map((item) => ({
+            id: item.id,
+            label: item.data.title,
+          }))}
+        />
         {people.entries.length ? (
           <div className="people-grid">
             {people.entries.map((person) => (
@@ -122,7 +101,6 @@ export default async function ContentPage({
                   </span>
                 )}
                 <h2>{person.data.title}</h2>
-                <p>{person.data.summary}</p>
                 <span className="badge">
                   {categories.find((c) => c.id === person.data.categoryId)
                     ?.label || "Advisory panel"}

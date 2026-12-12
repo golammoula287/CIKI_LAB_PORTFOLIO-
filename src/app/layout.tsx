@@ -14,6 +14,8 @@ const manrope = localFont({
 });
 import "./globals.css";
 import { getSettings } from "@/server/services/content";
+import { Suspense } from "react";
+import { PageActionLoader } from "@/components/page-action-loader";
 export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> {
   const { data } = await getSettings();
@@ -35,6 +37,9 @@ export default function RootLayout({
         <a href="#main" className="skip-link">
           Skip to content
         </a>
+        <Suspense fallback={null}>
+          <PageActionLoader />
+        </Suspense>
         {children}
       </body>
     </html>

@@ -1,82 +1,128 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { useEffect, useState } from "react";
 
-export type BannerPhoto = { id: string; alt: string };
-export function BannerGallery({ photos }: { photos: BannerPhoto[] }) {
-  const root = useRef<HTMLDivElement>(null);
-  const [layout, setLayout] = useState([
-    { x: 0, y: 0, angle: -2, scale: 1, layer: 3 },
-    { x: 8, y: -6, angle: 7, scale: 0.96, layer: 2 },
-    { x: -8, y: 6, angle: -8, scale: 0.94, layer: 1 },
-  ]);
+export type BannerPhoto = {
+  id: string;
+  mobileId: string;
+  alt: string;
+  title: string;
+  link?: string;
+};
+export function BannerGallery({
+  photos,
+  fallbackTitle,
+  description,
+  institution,
+}: {
+  photos: BannerPhoto[];
+  fallbackTitle: string;
+  description: string;
+  institution: string;
+}) {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const activePhoto = photos[activeIndex] ?? photos[0];
+
   useEffect(() => {
-    if (photos.length < 2) return;
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (photos.length < 2 || paused) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
     const timer = window.setInterval(() => {
-      if (
-        reducedMotion.matches ||
-        document.hidden ||
-        root.current?.matches(":hover") ||
-        root.current?.contains(document.activeElement)
-      )
-        return;
-      setLayout((current) => {
-        const next =
-          (current.findIndex((card) => card.layer === 3) + 1) % photos.length;
-        return current.map((card, index) => {
-          const rank = (index - next + photos.length) % photos.length;
-          return {
-            x:
-              rank === 0
-                ? (Math.random() - 0.5) * 3
-                : (rank === 1 ? 1 : -1) * (5 + Math.random() * 3),
-            y:
-              rank === 0
-                ? (Math.random() - 0.5) * 3
-                : (rank === 1 ? -1 : 1) * (4 + Math.random() * 3),
-            angle:
-              rank === 0
-                ? (Math.random() - 0.5) * 4
-                : (rank === 1 ? 1 : -1) * (4 + Math.random() * 3),
-            scale: 1 - rank * 0.035,
-            layer: 3 - rank,
-          };
-        });
-      });
+      setActiveIndex((index) => (index + 1) % photos.length);
     }, 6000);
     return () => window.clearInterval(timer);
-  }, [photos.length]);
+  }, [photos.length, paused]);
+
+  if (!activePhoto) return null;
+  const title = (activePhoto.title || fallbackTitle).split("\n");
+
   return (
     <div
       className="banner-gallery"
-      ref={root}
-      role="region"
-      aria-label="Research image stack. Focus or hover to pause motion."
-      tabIndex={photos.length > 1 ? 0 : undefined}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget))
+          setPaused(false);
+      }}
     >
-      <div className="banner-photo-stage">
-        {photos.map((photo, index) => (
-          <div
-            className="banner-photo"
-            key={photo.id}
-            style={{
-              transform: `translate(${layout[index].x}%, ${layout[index].y}%) rotate(${layout[index].angle}deg) scale(${layout[index].scale})`,
-              zIndex: layout[index].layer,
-            }}
-          >
-            <Image
-              src={`/api/media/${photo.id}`}
-              alt={photo.alt}
-              fill
-              sizes="(max-width: 580px) 90vw, 420px"
-              unoptimized
-              priority={index === 0}
+      <div
+        className="banner-photo-stage"
+        role="img"
+        aria-label={activePhoto.alt || "Featured research image"}
+      >
+        <picture>
+          {activePhoto.mobileId && (
+            <source
+              media="(max-width: 760px)"
+              srcSet={`/api/media/${activePhoto.mobileId}`}
             />
-          </div>
-        ))}
+          )}
+          <Image
+            key={activePhoto.id}
+            src={`/api/media/${activePhoto.id}`}
+            alt={activePhoto.alt}
+            fill
+            sizes="100vw"
+            unoptimized
+            loading="eager"
+          />
+        </picture>
       </div>
+      <div className="intro-copy-layer">
+        <div className="container intro-layout">
+          <div className="intro-copy">
+            <h1>
+              {title.map((line, index) => (
+                <span key={`${activePhoto.id}-${index}`}>
+                  {index === title.length - 1 && title.length > 1 ? (
+                    <em>{line}</em>
+                  ) : (
+                    line
+                  )}
+                </span>
+              ))}
+            </h1>
+            <p className="intro-description">{description}</p>
+            <div className="intro-actions">
+              <a href="#research-areas" className="button primary">
+                Explore our research <ArrowDown size={16} aria-hidden="true" />
+              </a>
+              <Link
+                href={activePhoto.link || "/members"}
+                className="intro-link"
+              >
+                {activePhoto.link ? "View opportunity" : "Meet the community"}{" "}
+                <ArrowUpRight size={17} aria-hidden="true" />
+              </Link>
+            </div>
+            <p className="intro-institution">{institution}</p>
+          </div>
+        </div>
+      </div>
+      {photos.length > 1 && (
+        <div
+          className="banner-slide-controls"
+          role="group"
+          aria-label="Choose a banner image"
+        >
+          {photos.map((photo, index) => (
+            <button
+              key={photo.id}
+              type="button"
+              className="banner-slide-control"
+              aria-label={`Show image ${index + 1}: ${photo.alt}`}
+              aria-pressed={index === activeIndex}
+              onClick={() => setActiveIndex(index)}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

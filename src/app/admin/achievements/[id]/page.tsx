@@ -7,6 +7,7 @@ import {
   AchievementEditor,
   PublicationActions,
 } from "@/features/achievements/editor";
+import { AdminToastTrigger } from "@/components/admin-toaster";
 export default async function EditAchievement({
   params,
   searchParams,
@@ -51,16 +52,15 @@ export default async function EditAchievement({
           </p>
         </div>
       </div>
-      {query.saved && (
-        <div className="notice" role="status">
-          Draft saved. The public version has not changed.
-        </div>
-      )}
-      {query.published && (
-        <div className="notice" role="status">
-          Publication state updated.
-        </div>
-      )}
+      <AdminToastTrigger
+        message={
+          query.saved
+            ? "Draft saved. The public version has not changed."
+            : query.published
+              ? "Publication state updated."
+              : ""
+        }
+      />
       <section className="revision-preview">
         <div className="eyebrow">SAVED REVISION PREVIEW / {r.year}</div>
         <h2>{r.title}</h2>

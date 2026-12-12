@@ -1,8 +1,10 @@
 "use client";
 import { useActionState, useState } from "react";
+import { useActionToast } from "@/components/admin-toaster";
 import {
   saveSettingsAction,
   saveCategoryAction,
+  deleteCategoryAction,
 } from "@/server/actions/settings";
 import { type SettingsData } from "./schema";
 import { TextField, type Choice } from "@/features/content/editor";
@@ -18,6 +20,7 @@ export function SettingsEditor({
   const [state, action, pending] = useActionState(saveSettingsAction, {
     error: "",
   });
+  useActionToast(state);
   const [links, setLinks] = useState(initial.socialLinks);
   return (
     <form action={action} className="panel form-stack">
@@ -145,11 +148,6 @@ export function SettingsEditor({
           {state.error}
         </p>
       )}
-      {state.success && (
-        <p role="status" className="notice">
-          {state.success}
-        </p>
-      )}
       <button disabled={pending} className="button primary">
         Save and publish settings
       </button>
@@ -159,45 +157,138 @@ export function SettingsEditor({
 export function CategoryEditor({
   value,
 }: {
-  value: { id: string; key: string; label: string; sortOrder: number };
+  value: {
+    id: string;
+    key: string;
+    label: string;
+    sortOrder: number;
+    publishedCount?: number;
+  };
 }) {
   const [state, action, pending] = useActionState(saveCategoryAction, {
     error: "",
   });
+  const [label, setLabel] = useState(value.label);
+  const [key, setKey] = useState(value.key);
+  const [keyEdited, setKeyEdited] = useState(Boolean(value.key));
+  useActionToast(state);
   return (
-    <form action={action} className="panel form-stack">
+    <form action={action} className="panel form-stack category-editor">
       <input name="id" value={value.id} type="hidden" />
+      <div className="category-editor-heading">
+        <div>
+          <span className="eyebrow">
+            {value.id ? "Membership category" : "New category"}
+          </span>
+          <h3>{label || "Set a category label"}</h3>
+        </div>
+        {value.id && (
+          <span className="category-usage-count">
+            {value.publishedCount || 0} published{" "}
+            {value.publishedCount === 1 ? "profile" : "profiles"}
+          </span>
+        )}
+      </div>
       <div className="form-grid">
-        <TextField
-          name="label"
-          label="Category label"
-          value={value.label}
-          required
-        />
+        <label className="field">
+          Category label
+          <input
+            name="label"
+            value={label}
+            placeholder="e.g. Faculty member"
+            required
+            minLength={2}
+            maxLength={100}
+            onChange={(event) => {
+              setLabel(event.currentTarget.value);
+              if (!keyEdited) {
+                setKey(
+                  event.currentTarget.value
+                    .normalize("NFKD")
+                    .replace(/[\u0300-\u036f]/g, "")
+                    .toLowerCase()
+                    .replace(/[^a-z0-9]+/g, "-")
+                    .replace(/^-|-$/g, ""),
+                );
+              }
+            }}
+          />
+        </label>
         <label className="field">
           Stable key
           <input
             name="key"
-            defaultValue={value.key}
+            value={key}
+            onChange={(event) => {
+              setKeyEdited(true);
+              setKey(
+                event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"),
+              );
+            }}
+            placeholder="faculty-member"
             readOnly={Boolean(value.id)}
+            minLength={2}
+            maxLength={100}
+            pattern="[a-z0-9]+(-[a-z0-9]+)*"
             required
           />
+          <span className="muted">
+            {value.id
+              ? "Fixed so existing category references remain stable."
+              : "Lowercase words separated by hyphens."}
+          </span>
         </label>
-        <TextField
-          name="sortOrder"
-          label="Order"
-          value={value.sortOrder}
-          type="number"
-        />
+        <label className="field">
+          Display order
+          <input
+            name="sortOrder"
+            type="number"
+            min="0"
+            max="10000"
+            defaultValue={value.sortOrder}
+            required
+          />
+          <span className="muted">
+            Smaller numbers appear first in the directory.
+          </span>
+        </label>
       </div>
       {state.error && (
         <p className="form-error" role="alert">
           {state.error}
         </p>
       )}
-      {state.success && <p role="status">{state.success}</p>}
-      <button disabled={pending} className="button secondary">
-        {value.id ? "Save category" : "Create category"}
+      <button
+        disabled={pending}
+        className="button primary category-save-button"
+      >
+        {pending ? "Saving…" : value.id ? "Save changes" : "Create category"}
+      </button>
+    </form>
+  );
+}
+
+export function CategoryDelete({ id, label }: { id: string; label: string }) {
+  const [state, action, pending] = useActionState(deleteCategoryAction, {
+    error: "",
+  });
+  useActionToast(state);
+  return (
+    <form
+      action={action}
+      onSubmit={(event) => {
+        if (
+          !window.confirm(
+            `Delete “${label}”? Categories used by profiles cannot be deleted.`,
+          )
+        ) {
+          event.preventDefault();
+        }
+      }}
+    >
+      <input name="id" type="hidden" value={id} />
+      <button className="button danger" disabled={pending}>
+        {pending ? "Deleting…" : "Delete"}
       </button>
     </form>
   );

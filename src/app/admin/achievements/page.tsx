@@ -12,12 +12,14 @@ import {
   type SearchParams,
 } from "@/lib/pagination";
 import type { Prisma } from "@/generated/prisma/client";
+import { canPublish } from "@/features/achievements/schema";
+import { AchievementListActions } from "@/features/achievements/editor";
 export default async function AchievementsAdmin({
   searchParams,
 }: {
   searchParams: Promise<SearchParams>;
 }) {
-  await requireStaff();
+  const user = await requireStaff();
   const query = await searchParams;
   const page = pageNumber(query.page);
   const state = valueOf(query.state);
@@ -69,6 +71,7 @@ export default async function AchievementsAdmin({
               <th>Year</th>
               <th>Website state</th>
               <th>Research status</th>
+              <th>Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -90,6 +93,16 @@ export default async function AchievementsAdmin({
                         : "Draft"}
                 </td>
                 <td>{e.revisions[0]?.status}</td>
+                <td>
+                  <AchievementListActions
+                    id={e.id}
+                    version={e.version}
+                    canManage={canPublish(user.role)}
+                    published={e.publishedRevisionId === e.revisions[0]?.id}
+                    hasPublished={Boolean(e.publishedRevisionId)}
+                    archived={Boolean(e.archivedAt)}
+                  />
+                </td>
               </tr>
             ))}
           </tbody>

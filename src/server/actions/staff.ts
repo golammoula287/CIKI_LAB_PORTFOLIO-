@@ -20,6 +20,7 @@ export async function issueStaffLink(
   try {
     const token = await issueGrant(getDb(), user.id, Object.fromEntries(form));
     revalidatePath("/admin/users");
+    revalidatePath("/admin", "layout");
     return {
       error: "",
       link: `${getEnv().BETTER_AUTH_URL}/accept-invite#${token}`,
@@ -106,5 +107,6 @@ export async function revokeGrantAction(
     return { error: actionError(error) };
   }
   revalidatePath("/admin/users");
+  revalidatePath("/admin", "layout");
   return { error: "", success: "Link revoked." };
 }

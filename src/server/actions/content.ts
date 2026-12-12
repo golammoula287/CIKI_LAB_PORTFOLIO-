@@ -6,7 +6,7 @@ import { getDb } from "@/server/db";
 import { requireStaff } from "@/server/auth";
 import { isModule, modules } from "@/features/content/schema";
 import { saveContent, publishContent } from "@/server/services/content-core";
-import { actionError } from "@/server/services/permissions";
+import { actionError, UserFacingError } from "@/server/services/permissions";
 export type FormState = { error: string; success?: string; link?: string };
 export async function saveContentAction(
   _state: FormState,
@@ -17,6 +17,21 @@ export async function saveContentAction(
   if (!isModule(section)) return { error: "Unknown content section." };
   let id: string;
   try {
+    const photos = JSON.parse(String(form.get("photos") || "[]"));
+    if (
+      section === "pages" &&
+      form.get("slug") === "home" &&
+      Array.isArray(photos) &&
+      photos.some(
+        (photo) =>
+          photo &&
+          typeof photo === "object" &&
+          "assetId" in photo &&
+          String(photo.assetId || "").trim() &&
+          !String("title" in photo ? photo.title || "" : "").trim(),
+      )
+    )
+      throw new UserFacingError("Add a title for every Home banner image.");
     const data = {
       ...Object.fromEntries(form),
       advisory: form.get("advisory") === "on",
@@ -25,7 +40,7 @@ export async function saveContentAction(
         ? new Date(`${form.get("deadline")}Z`).toISOString()
         : "",
       sections: JSON.parse(String(form.get("sections") || "[]")),
-      photos: JSON.parse(String(form.get("photos") || "[]")),
+      photos,
       departmentIds: form.getAll("departmentIds").map(String),
     };
     id = await saveContent(getDb(), user.id, {
@@ -57,7 +72,7 @@ export async function publishContentAction(
   const operation = String(form.get("operation"));
   if (
     !isModule(section) ||
-    !["publish", "archive", "restore"].includes(operation)
+    !["publish", "draft", "archive", "restore"].includes(operation)
   )
     return { error: "Unknown action." };
   const id = String(form.get("id"));
@@ -65,11 +80,62 @@ export async function publishContentAction(
     await publishContent(getDb(), user.id, {
       id,
       version: Number(form.get("version")),
-      operation: operation as "publish" | "archive" | "restore",
+      operation: operation as "publish" | "draft" | "archive" | "restore",
     });
   } catch (error) {
     return { error: actionError(error) };
   }
   revalidatePath("/", "layout");
+  revalidatePath("/admin", "layout");
   redirect(`/admin/${section}/${id}?updated=1`);
+}
+
+export async function changeContentFromList(
+  _state: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const user = await requireStaff();
+  const section = String(form.get("module"));
+  const operation = String(form.get("operation"));
+  if (!isModule(section) || !["publish", "draft"].includes(operation))
+    return { error: "Unknown action." };
+  try {
+    await publishContent(getDb(), user.id, {
+      id: String(form.get("id")),
+      version: Number(form.get("version")),
+      operation: operation as "publish" | "draft",
+    });
+  } catch (error) {
+    return { error: actionError(error) };
+  }
+  revalidatePath("/", "layout");
+  revalidatePath(`/admin/${section}`);
+  revalidatePath("/admin", "layout");
+  return {
+    error: "",
+    success:
+      operation === "publish" ? "Published successfully." : "Moved to draft.",
+  };
+}
+
+export async function publishPersonFromList(
+  _state: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const user = await requireStaff();
+  if (user.role === "EDITOR")
+    return { error: "Only administrators can publish member profiles." };
+  try {
+    await publishContent(getDb(), user.id, {
+      id: String(form.get("id")),
+      version: Number(form.get("version")),
+      operation: "publish",
+    });
+  } catch (error) {
+    return { error: actionError(error) };
+  }
+  revalidatePath("/", "layout");
+  revalidatePath("/admin/people");
+  revalidatePath("/admin", "layout");
+  return { error: "", success: "Member profile published." };
 }

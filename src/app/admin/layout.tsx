@@ -6,6 +6,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { modules } from "@/features/content/schema";
 import { getSettings } from "@/server/services/content";
+import { AdminToastProvider } from "@/components/admin-toaster";
 export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Staff dashboard",
@@ -26,10 +27,13 @@ export default async function AdminLayout({
           items={[
             { href: "/admin", label: "Overview" },
             { href: "/admin/achievements", label: "Achievements" },
-            ...Object.entries(modules).map(([key, module]) => ({
-              href: `/admin/${key}`,
-              label: module.label,
-            })),
+            { href: "/admin/recruitment", label: "Recruitment Portal" },
+            ...Object.entries(modules)
+              .filter(([key]) => key !== "recruitment" && key !== "gallery")
+              .map(([key, module]) => ({
+                href: `/admin/${key}`,
+                label: module.label,
+              })),
             { href: "/admin/media", label: "Media library" },
             ...(user.role !== "EDITOR"
               ? [
@@ -48,23 +52,25 @@ export default async function AdminLayout({
         />
         <small>CIKI LAB / STAFF WORKSPACE</small>
       </aside>
-      <main id="main" className="admin-main">
-        <div className="admin-topbar">
-          <span>
-            {user.name} · {user.role.toLowerCase()}
-          </span>
-          <form
-            action={async () => {
-              "use server";
-              await getAuth().api.signOut({ headers: await headers() });
-              redirect("/login");
-            }}
-          >
-            <button>Sign out ↗</button>
-          </form>
-        </div>
-        {children}
-      </main>
+      <AdminToastProvider>
+        <main id="main" className="admin-main">
+          <div className="admin-topbar">
+            <span>
+              {user.name} · {user.role.toLowerCase()}
+            </span>
+            <form
+              action={async () => {
+                "use server";
+                await getAuth().api.signOut({ headers: await headers() });
+                redirect("/login");
+              }}
+            >
+              <button>Sign out ↗</button>
+            </form>
+          </div>
+          {children}
+        </main>
+      </AdminToastProvider>
     </div>
   );
 }

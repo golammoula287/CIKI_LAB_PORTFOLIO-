@@ -34,7 +34,7 @@ export default async function Research({
       {content && (
         <ContentView kind="PAGE" data={{ ...content.data, summary: "" }} />
       )}
-      <form className="filter-form">
+      <form className="filter-form research-filter-form">
         <label className="field">
           Search departments
           <input name="q" defaultValue={q} />
@@ -44,14 +44,17 @@ export default async function Research({
       <div className="department-grid">
         {departments.entries.map((d) => (
           <Link
-            className="department-card"
+            className="department-card research-department-card"
             href={`/research/${d.slug}`}
             key={d.id}
           >
             <ResearchIcon slug={d.slug} />
+            <span className="research-card-label">Research area</span>
             <h2>{d.data.title}</h2>
             <p>{d.data.summary}</p>
-            <span>Explore department ↗</span>
+            <span className="research-card-link">
+              Explore department <span aria-hidden="true">↗</span>
+            </span>
           </Link>
         ))}
       </div>

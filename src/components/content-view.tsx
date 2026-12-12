@@ -4,22 +4,43 @@ import {
   positionIsOpen,
 } from "@/features/content/schema";
 import { MediaImage } from "./media-image";
+import { ApplicationForm } from "@/features/recruitment/application-form";
 export function ContentView({
   kind,
   data,
   preview = false,
   timezone = "Asia/Dhaka",
+  recordId,
+  applicationDepartments = [],
 }: {
   kind: Kind;
   data: ContentData;
   preview?: boolean;
   timezone?: string;
+  recordId?: string;
+  applicationDepartments?: { id: string; label: string }[];
 }) {
+  const isPerson = kind === "PERSON";
   return (
     <article className="content-view">
       {preview && <h2>{data.title}</h2>}
-      {data.coverId && <MediaImage id={data.coverId} alt={data.title} />}
-      <p className="content-intro">{data.summary}</p>
+      {isPerson ? (
+        <div className="person-profile-intro">
+          <p className="content-intro">{data.summary}</p>
+          {data.coverId && (
+            <MediaImage
+              id={data.coverId}
+              alt={data.title}
+              className="content-image person-profile-image"
+            />
+          )}
+        </div>
+      ) : (
+        <>
+          {data.coverId && <MediaImage id={data.coverId} alt={data.title} />}
+          <p className="content-intro">{data.summary}</p>
+        </>
+      )}
       <div className="prose preserve-lines">{data.body}</div>
       {data.sections.map((s, i) => (
         <section className="content-block" key={i}>
@@ -32,6 +53,21 @@ export function ContentView({
           {data.email && (
             <a className="text-link" href={`mailto:${data.email}`}>
               Email →
+            </a>
+          )}
+          {data.phone && (
+            <a className="text-link" href={`tel:${data.phone}`}>
+              Phone →
+            </a>
+          )}
+          {data.orcid && (
+            <a
+              className="text-link"
+              href={`https://orcid.org/${data.orcid}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              ORCID iD ↗
             </a>
           )}
           {data.website && (
@@ -48,9 +84,22 @@ export function ContentView({
       )}
       {kind === "POSITION" && (
         <>
+          <div className="position-facts">
+            {data.positionType && <span>{data.positionType}</span>}
+            {data.location && <span>{data.location}</span>}
+            {data.workMode && <span>{data.workMode}</span>}
+            {data.hoursPerWeek && <span>{data.hoursPerWeek}</span>}
+            {data.compensation && <span>{data.compensation}</span>}
+          </div>
           <span className="badge">
             {positionIsOpen(data) ? "Open position" : "Applications closed"}
           </span>
+          {data.responsibilities && (
+            <section className="content-block">
+              <h2>Role responsibilities</h2>
+              <p className="preserve-lines">{data.responsibilities}</p>
+            </section>
+          )}
           {data.deadline && (
             <p>
               Deadline:{" "}
@@ -84,6 +133,12 @@ export function ContentView({
             >
               Apply externally ↗
             </a>
+          )}
+          {recordId && positionIsOpen(data) && (
+            <ApplicationForm
+              positionId={recordId}
+              departments={applicationDepartments}
+            />
           )}
         </>
       )}
