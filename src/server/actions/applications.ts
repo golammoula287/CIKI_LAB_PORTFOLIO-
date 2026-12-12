@@ -9,6 +9,7 @@ import { parseContent, positionIsOpen } from "@/features/content/schema";
 import { Prisma } from "@/generated/prisma/client";
 import { saveContent } from "@/server/services/content-core";
 import { redirect } from "next/navigation";
+import sharp from "sharp";
 
 export type ApplicationFormState = { error: string; success?: string };
 
@@ -69,8 +70,8 @@ export async function submitApplication(
     };
   }
   const file = form.get("resume");
-  if (!(file instanceof File) || file.size < 1 || file.size > 4 * 1024 * 1024)
-    return { error: "Attach a CV or resume no larger than 4 MB." };
+  if (!(file instanceof File) || file.size < 1 || file.size > 1024 * 1024)
+    return { error: "Attach a CV or resume no larger than 1 MB." };
   const extension = file.name.toLowerCase().split(".").pop();
   if (!(extension === "pdf" || extension === "docx"))
     return { error: "Upload your CV as a PDF or DOCX file." };
@@ -78,6 +79,49 @@ export async function submitApplication(
   const pdf = extension === "pdf" && bytes[0] === 0x25 && bytes[1] === 0x50;
   const docx = extension === "docx" && bytes[0] === 0x50 && bytes[1] === 0x4b;
   if (!pdf && !docx) return { error: "The CV file could not be verified." };
+
+  const photo = form.get("profilePhoto");
+  let profilePhoto: { name: string; data: Uint8Array<ArrayBuffer> } | undefined;
+  if (!(photo instanceof File) || photo.size < 1)
+    return { error: "Please attach a profile image." };
+  {
+    if (photo.size > 300 * 1024)
+      return { error: "Your profile image must be 300 KB or smaller." };
+    try {
+      const input = Buffer.from(await photo.arrayBuffer());
+      const image = sharp(input, {
+        failOn: "error",
+        limitInputPixels: 40_000_000,
+      });
+      const metadata = await image.metadata();
+      if (
+        !(
+          metadata.format && ["jpeg", "png", "webp"].includes(metadata.format)
+        ) ||
+        (metadata.pages ?? 1) > 1
+      )
+        return { error: "Upload a single JPEG, PNG, or WebP profile image." };
+      const data = await image
+        .rotate()
+        .resize(900, 900, { fit: "inside", withoutEnlargement: true })
+        .webp({ quality: 82 })
+        .toBuffer();
+      if (data.length > 300 * 1024)
+        return {
+          error:
+            "This profile image is too detailed. Please choose a smaller image under 300 KB.",
+        };
+      profilePhoto = {
+        name: photo.name.replace(/[\r\n"\\]/g, "_").slice(0, 180),
+        data: new Uint8Array(data),
+      };
+    } catch {
+      return {
+        error:
+          "The profile image could not be read. Choose a valid image and try again.",
+      };
+    }
+  }
 
   const db = getDb();
   const position = await db.contentRecord.findFirst({
@@ -136,12 +180,15 @@ export async function submitApplication(
         linkedinUrl: parsed.data.linkedinUrl,
         portfolioUrl: parsed.data.portfolioUrl,
         coverLetter: parsed.data.coverLetter,
+        profilePhotoName: profilePhoto?.name,
+        profilePhotoType: profilePhoto ? "image/webp" : undefined,
+        profilePhotoData: profilePhoto?.data,
         resumeName: file.name.replace(/[\r\n"\\]/g, "_").slice(0, 180),
         resumeType:
           extension === "pdf"
             ? "application/pdf"
             : "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        resumeData: Buffer.from(bytes),
+        resumeData: new Uint8Array(bytes),
         consentAt: new Date(),
       },
     });

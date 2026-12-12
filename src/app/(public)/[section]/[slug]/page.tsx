@@ -42,7 +42,7 @@ export default async function Detail({
   ]);
   return (
     <div
-      className={`container page-section${kind === "PERSON" ? "" : " narrow"}`}
+      className={`container page-section${kind === "PERSON" ? "" : " narrow"}${kind === "POSITION" ? " recruitment-detail" : ""}`}
     >
       <Link className="back-link" href={`/${section}`}>
         ← {section}

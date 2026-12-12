@@ -1013,6 +1013,28 @@ legend {
 .application-form h2 {
   margin-bottom: 8px;
 }
+.application-section-heading {
+  grid-column: 1 / -1;
+  margin: 12px 0 -4px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+  color: var(--brand-teal);
+  font-size: 17px;
+  font-weight: 650;
+}
+.application-upload-hint {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.application-photo-preview {
+  display: block;
+  width: 96px;
+  height: 96px;
+  margin-top: 10px;
+  border-radius: 12px;
+  object-fit: cover;
+}
 .application-form > p {
   margin-bottom: 24px;
 }
@@ -1096,6 +1118,31 @@ legend {
 }
 .application-form .button {
   margin-top: 18px;
+}
+.recruitment-page > h2 {
+  margin-top: 36px;
+}
+.recruitment-page .content-blocks {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.recruitment-page .content-block {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.recruitment-page .content-block h2 {
+  margin-block: 14px 10px;
+}
+.recruitment-detail .application-form {
+  min-width: 0;
+}
+.application-form .form-grid,
+.application-form .field,
+.application-form .application-departments {
+  min-width: 0;
+}
+.application-form input[type="file"] {
+  max-width: 100%;
+  font-size: 13px;
 }
 .application-honeypot {
   position: absolute;
@@ -1183,6 +1230,18 @@ legend {
   .filter-form .field {
     flex-basis: 130px;
   }
+  .recruitment-page .filter-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(140px, 0.7fr) auto;
+    align-items: end;
+  }
+  .recruitment-page .filter-form .field {
+    min-width: 0;
+    flex: initial;
+  }
+  .recruitment-page .content-blocks {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .content-view h2 {
     font-size: 25px;
   }
@@ -1208,6 +1267,46 @@ legend {
   }
   .filter-form .field {
     flex-basis: 100%;
+  }
+  .recruitment-page .filter-form {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .recruitment-page .filter-form .button,
+  .application-form > .button {
+    width: 100%;
+    justify-content: center;
+  }
+  .application-form {
+    margin-top: 28px;
+    padding: 18px 15px;
+  }
+  .application-form .form-grid {
+    gap: 15px;
+  }
+  .application-form .application-departments {
+    padding: 14px;
+  }
+  .application-department-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .application-department-option {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .application-form input[type="file"] {
+    padding: 8px;
+    font-size: 12px;
+  }
+  .application-form .application-section-heading {
+    font-size: 16px;
+  }
+  .position-facts span {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .recruitment-detail .content-view h2 {
+    font-size: 22px;
   }
   .people-filter-form {
     grid-template-columns: 1fr;

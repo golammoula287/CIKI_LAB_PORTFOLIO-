@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requireStaff } from "@/server/auth";
 import { getDb } from "@/server/db";
 import {
@@ -71,6 +72,19 @@ export default async function MediaUploadPage({
           </p>
         </div>
         <UploadImage />
+      </section>
+      <section className="media-gallery-upload-entry">
+        <div>
+          <span className="section-label">PHOTO GALLERY</span>
+          <h2>Upload photos to an album</h2>
+          <p>
+            Open an album to add several gallery photos at once, arrange them,
+            and save the album draft.
+          </p>
+        </div>
+        <Link className="button secondary" href="/admin/gallery">
+          Manage photo albums
+        </Link>
       </section>
       <div className="media-library-overview">
         <div>

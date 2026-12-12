@@ -286,7 +286,9 @@ export default async function ContentPage({
       </div>
     );
   return (
-    <div className="container page-section">
+    <div
+      className={`container page-section${section === "recruitment" ? " recruitment-page" : ""}`}
+    >
       <PageHeading
         eyebrow={defaults.eyebrow}
         title={content?.data.title || defaults.title}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { submitApplication } from "@/server/actions/applications";
 
 export function ApplicationForm({
@@ -13,6 +13,14 @@ export function ApplicationForm({
   const [state, action, pending] = useActionState(submitApplication, {
     error: "",
   });
+  const [clientError, setClientError] = useState("");
+  const [photoPreview, setPhotoPreview] = useState("");
+  useEffect(
+    () => () => {
+      if (photoPreview) URL.revokeObjectURL(photoPreview);
+    },
+    [photoPreview],
+  );
   if (state.success) {
     return (
       <div className="application-success" role="status">
@@ -22,7 +30,36 @@ export function ApplicationForm({
     );
   }
   return (
-    <form action={action} className="application-form panel">
+    <form
+      action={action}
+      className="application-form panel"
+      onSubmit={(event) => {
+        const form = event.currentTarget;
+        const resume = form.elements.namedItem("resume");
+        const photo = form.elements.namedItem("profilePhoto");
+        const resumeFile =
+          resume instanceof HTMLInputElement ? resume.files?.[0] : undefined;
+        const photoFile =
+          photo instanceof HTMLInputElement ? photo.files?.[0] : undefined;
+        const error =
+          !photoFile || photoFile.size === 0
+            ? "Please attach a profile image."
+            : !resumeFile || resumeFile.size === 0
+              ? "Please attach your CV or resume."
+              : resumeFile.size > 1024 * 1024
+                ? "Your CV or resume must be 1 MB or smaller."
+                : photoFile && photoFile.size > 300 * 1024
+                  ? "Your profile image must be 300 KB or smaller."
+                  : photoFile &&
+                      !["image/jpeg", "image/png", "image/webp"].includes(
+                        photoFile.type,
+                      )
+                    ? "Upload a JPEG, PNG, or WebP profile image."
+                    : "";
+        setClientError(error);
+        if (error) event.preventDefault();
+      }}
+    >
       <input type="hidden" name="positionId" value={positionId} />
       <label className="application-honeypot" aria-hidden="true">
         Leave this field empty
@@ -31,6 +68,7 @@ export function ApplicationForm({
       <h2>Apply for this position</h2>
       <p>Complete the form below. Fields marked * are required.</p>
       <div className="form-grid">
+        <h3 className="application-section-heading">Personal details</h3>
         <label className="field">
           Full name *
           <input
@@ -84,6 +122,7 @@ export function ApplicationForm({
             placeholder="Degree, institution, graduation year"
           />
         </label>
+        <h3 className="application-section-heading">Research and experience</h3>
         <label className="field">
           ORCID iD (optional)
           <input
@@ -182,8 +221,44 @@ export function ApplicationForm({
             placeholder="Tell us why this position interests you and what you would bring to the team."
           />
         </label>
+        <h3 className="application-section-heading">Attachments</h3>
+        <label className="field">
+          Profile image (JPEG, PNG, or WebP · max 300 KB) *
+          <input
+            name="profilePhoto"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            required
+            onChange={(event) => {
+              const selected = event.currentTarget.files?.[0];
+              setPhotoPreview((current) => {
+                if (current) URL.revokeObjectURL(current);
+                return selected &&
+                  selected.size <= 300 * 1024 &&
+                  selected.type.startsWith("image/")
+                  ? URL.createObjectURL(selected)
+                  : "";
+              });
+              setClientError(
+                selected && selected.size > 300 * 1024
+                  ? "Your profile image must be 300 KB or smaller."
+                  : "",
+              );
+            }}
+          />
+          <span className="application-upload-hint">
+            Add a clear image for your candidate profile. Max 300 KB.
+          </span>
+          {photoPreview && (
+            <img
+              className="application-photo-preview"
+              src={photoPreview}
+              alt="Selected profile preview"
+            />
+          )}
+        </label>
         <label className="field full-width">
-          CV or resume (PDF or DOCX, up to 4 MB) *
+          CV or resume (PDF or DOCX, up to 1 MB) *
           <input
             name="resume"
             type="file"
@@ -196,18 +271,18 @@ export function ApplicationForm({
           using this information to review my application. *
         </label>
       </div>
-      {state.error && (
+      {(clientError || state.error) && (
         <p className="form-error" role="alert">
-          {state.error}
+          {clientError || state.error}
         </p>
       )}
       <button className="button primary" disabled={pending}>
         {pending ? "Submitting application…" : "Submit application"}
       </button>
       <p className="muted">
-        Your application and CV are visible only to authorized recruitment
-        staff. Membership category and profile photo are added by staff if a
-        People profile is created.
+        Your application, image, and CV are visible only to authorized
+        recruitment staff. Membership category and profile photo are added by
+        staff if a People profile is created.
       </p>
     </form>
   );

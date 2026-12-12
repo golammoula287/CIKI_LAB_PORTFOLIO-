@@ -1178,6 +1178,107 @@
     font-size: 24px;
   }
 }
+.ciki-photo-gallery {
+  padding-block: 72px 84px;
+  border-top: 1px solid var(--line);
+}
+.ciki-photo-gallery .editorial-heading {
+  margin-bottom: 28px;
+}
+.ciki-photo-gallery .editorial-heading .section-label {
+  margin-bottom: 12px;
+}
+.home-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.home-gallery-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  transition: border-color 180ms, transform 180ms, box-shadow 180ms;
+}
+.home-gallery-card:hover {
+  transform: translateY(-2px);
+  border-color: #b4c9bf;
+  box-shadow: 0 12px 28px rgb(31 42 46 / 8%);
+}
+.home-gallery-image {
+  grid-column: 1 / -1;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 6px;
+  object-fit: cover;
+  background: var(--accent-surface);
+}
+.home-gallery-card-copy {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+}
+.home-gallery-card-copy strong {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.home-gallery-card-copy small {
+  color: var(--muted);
+  font-size: 10px;
+}
+.home-gallery-card > svg {
+  color: var(--muted);
+}
+.home-gallery-card:hover > svg {
+  color: var(--brand-teal);
+}
+.home-gallery-empty {
+  margin: 0;
+  padding: 26px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  text-align: center;
+}
+@media (max-width: 760px) {
+  .home-gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 580px) {
+  .ciki-photo-gallery {
+    padding-block: 54px 64px;
+  }
+  .home-gallery-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .home-gallery-card {
+    grid-template-columns: minmax(100px, 0.8fr) minmax(0, 1.2fr) auto;
+    gap: 10px;
+  }
+  .home-gallery-image {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    aspect-ratio: 4 / 3;
+  }
+  .home-gallery-card-copy {
+    grid-column: 2;
+  }
+  .home-gallery-card > svg {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .ciki-home .intro-background .banner-photo-stage img {
     animation: none;

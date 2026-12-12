@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BannerGallery } from "@/components/banner-gallery";
+import { MediaImage } from "@/components/media-image";
 import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
 import { getPublicContent, publicContent } from "@/server/services/content";
 import { contentMetadata } from "@/server/services/seo";
@@ -14,13 +15,14 @@ export async function generateMetadata() {
   return contentMetadata("/", "Research & Discovery", home?.data);
 }
 export default async function Home() {
-  const [home, research, members, achievements, opportunities] =
+  const [home, research, members, achievements, opportunities, photoAlbums] =
     await Promise.all([
       getPublicContent("PAGE", "home"),
       publicContent("DEPARTMENT", { limit: 6 }),
       publicContent("PERSON", { advisory: false, limit: 1 }),
       getPublishedAchievements({}, 1),
       publicContent("POSITION", { open: true, limit: 1 }),
+      publicContent("ALBUM", { limit: 6 }),
     ]);
   const candidates = [
     ...(home?.data.photos.map((photo) => ({
@@ -49,6 +51,9 @@ export default async function Home() {
         index,
     )
     .slice(0, 3);
+  const galleryAlbums = photoAlbums.entries.filter(
+    (album) => album.data.coverId || album.data.photos.length > 0,
+  );
   return (
     <div className="ciki-home">
       <section className="home-opening" aria-label="CIKI at a glance">
@@ -232,6 +237,49 @@ export default async function Home() {
         <Link href="/recruitment" className="button primary">
           Explore opportunities <ArrowUpRight size={17} aria-hidden="true" />
         </Link>
+      </section>
+      <section className="ciki-photo-gallery" aria-labelledby="photo-gallery-title">
+        <div className="container">
+          <div className="editorial-heading">
+            <div>
+              <span className="section-label">05 / PHOTO GALLERY</span>
+              <h2 id="photo-gallery-title">A closer look at our community.</h2>
+            </div>
+            <Link href="/gallery" className="editorial-link">
+              View all albums <ArrowUpRight size={17} aria-hidden="true" />
+            </Link>
+          </div>
+          {galleryAlbums.length ? (
+            <div className="home-gallery-grid">
+              {galleryAlbums.slice(0, 3).map((album) => {
+                const coverId = album.data.coverId || album.data.photos[0]?.assetId;
+                if (!coverId) return null;
+                return (
+                  <Link
+                    href={`/gallery/${album.slug}`}
+                    className="home-gallery-card"
+                    key={album.id}
+                  >
+                    <MediaImage
+                      id={coverId}
+                      alt={album.data.title}
+                      className="home-gallery-image"
+                    />
+                    <span className="home-gallery-card-copy">
+                      <strong>{album.data.title}</strong>
+                      <small>{album.data.photos.length} photos</small>
+                    </span>
+                    <ArrowUpRight size={18} aria-hidden="true" />
+                  </Link>
+                );
+              })}
+            </div>
+          ) : (
+            <p className="home-gallery-empty">
+              Photo albums will appear here as they are published.
+            </p>
+          )}
+        </div>
       </section>
     </div>
   );

@@ -50,6 +50,23 @@ export default async function ApplicationDetail({
       <div className="application-detail-grid">
         <section className="panel form-stack">
           <h2>Candidate details</h2>
+          {item.profilePhotoData && (
+            <div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={`/api/admin/applications/${item.id}/photo`}
+                alt={`${item.applicantName} profile`}
+                width={180}
+                height={180}
+                style={{
+                  width: 180,
+                  height: 180,
+                  borderRadius: 14,
+                  objectFit: "cover",
+                }}
+              />
+            </div>
+          )}
           <p>
             <strong>Email</strong>
             <br />

@@ -216,6 +216,9 @@ model RecruitmentApplication {
   linkedinUrl             String
   portfolioUrl            String
   coverLetter             String
+  profilePhotoName        String?
+  profilePhotoType        String?
+  profilePhotoData        Bytes?
   resumeName              String?
   resumeType              String?
   resumeData              Bytes?

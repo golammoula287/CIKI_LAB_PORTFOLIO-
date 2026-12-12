@@ -186,6 +186,33 @@
   margin: 0;
   font-size: 13px;
 }
+.media-gallery-upload-entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 24px;
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: #fff;
+}
+.media-gallery-upload-entry h2 {
+  margin: 0 0 5px;
+  font-size: 17px;
+}
+.media-gallery-upload-entry p {
+  margin: 0;
+  font-size: 12px;
+}
+.media-gallery-upload-entry .section-label {
+  display: block;
+  margin: 0 0 5px;
+  color: var(--brand-teal);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
 .media-library-overview > div {
   display: flex;
   justify-content: space-between;
@@ -498,6 +525,10 @@
   }
   .admin-shell .media-search-form .field {
     min-width: 0;
+  }
+  .media-gallery-upload-entry {
+    align-items: stretch;
+    flex-direction: column;
   }
   .admin-shell .media-library-grid {
     grid-template-columns: 1fr 1fr;

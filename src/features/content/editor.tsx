@@ -261,6 +261,7 @@ export function ContentEditor({
   const [portraitUploadError, setPortraitUploadError] = useState("");
   const [albumUploadIndex, setAlbumUploadIndex] = useState<number | null>(null);
   const [albumUploadError, setAlbumUploadError] = useState("");
+  const [albumBatchProgress, setAlbumBatchProgress] = useState("");
   const toast = useAdminToast();
   const [sections, setSections] = useState(initial.sections);
   const kind = modules[module].kind;
@@ -374,6 +375,79 @@ export function ContentEditor({
       toast("error", message);
     } finally {
       setAlbumUploadIndex(null);
+    }
+  }
+
+  async function uploadAlbumPhotos(selection: FileList | File[]) {
+    const files = Array.from(selection);
+    if (!files.length) return;
+    const maxFiles = Math.min(10, 100 - photos.length);
+    if (files.length > maxFiles) {
+      const message = `Choose up to ${maxFiles} more photo${maxFiles === 1 ? "" : "s"} for this album.`;
+      setAlbumUploadError(message);
+      toast("error", message);
+      return;
+    }
+    if (files.some((file) => !["image/jpeg", "image/png", "image/webp"].includes(file.type))) {
+      const message = "Choose JPEG, PNG, or WebP images only.";
+      setAlbumUploadError(message);
+      toast("error", message);
+      return;
+    }
+    if (files.some((file) => file.size > 4 * 1024 * 1024)) {
+      const message = "Each photo must be no larger than 4 MB.";
+      setAlbumUploadError(message);
+      toast("error", message);
+      return;
+    }
+    setAlbumUploadIndex(-1);
+    setAlbumUploadError("");
+    const uploadedPhotos: ContentData["photos"] = [];
+    const failures: string[] = [];
+    try {
+      for (const [index, file] of files.entries()) {
+        setAlbumBatchProgress(`${index + 1} of ${files.length}`);
+        try {
+          const upload = new FormData();
+          upload.set("file", file);
+          const response = await fetch("/api/uploads", {
+            method: "POST",
+            body: upload,
+          });
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.error || "Photo upload failed.");
+          const label = file.name.replace(/\.[^.]+$/, "");
+          uploadedPhotos.push({
+            assetId: String(result.id),
+            mobileAssetId: "",
+            link: "",
+            alt: label,
+            title: label,
+            caption: "",
+          });
+        } catch (uploadError) {
+          failures.push(
+            uploadError instanceof Error
+              ? `${file.name}: ${uploadError.message}`
+              : `${file.name}: photo upload failed.`,
+          );
+        }
+      }
+      if (uploadedPhotos.length) {
+        setPhotos((current) => [...current, ...uploadedPhotos]);
+        toast(
+          "success",
+          `${uploadedPhotos.length} photo${uploadedPhotos.length === 1 ? "" : "s"} added to this album. Save the draft to keep the changes.`,
+        );
+      }
+      if (failures.length) {
+        const message = `${failures.length} photo${failures.length === 1 ? "" : "s"} could not be uploaded. ${failures[0]}`;
+        setAlbumUploadError(message);
+        toast("error", message);
+      }
+    } finally {
+      setAlbumUploadIndex(null);
+      setAlbumBatchProgress("");
     }
   }
 
@@ -762,6 +836,23 @@ export function ContentEditor({
             <p className="form-error" role="alert">
               {albumUploadError}
             </p>
+          )}
+          {!isHome && (
+            <label className="album-photo-upload-button">
+              {albumUploadIndex === -1
+                ? `Uploading ${albumBatchProgress}…`
+                : "Upload multiple photos"}
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                multiple
+                disabled={albumUploadIndex !== null || photos.length >= 100}
+                onChange={(event) => {
+                  void uploadAlbumPhotos(event.currentTarget.files || []);
+                  event.currentTarget.value = "";
+                }}
+              />
+            </label>
           )}
           {photos.map((photo, index) => (
             <div
