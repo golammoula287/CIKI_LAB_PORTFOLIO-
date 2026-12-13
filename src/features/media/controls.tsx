@@ -1,9 +1,5 @@
 "use client";
-import {
-  useActionState,
-  useState,
-  type ReactNode,
-} from "react";
+import { useActionState, useState, type ReactNode } from "react";
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { MediaImage } from "@/components/media-image";
@@ -114,7 +110,9 @@ export function UploadImage() {
               const data = await response.json();
               if (!response.ok) {
                 failedFiles.push(uploadFile);
-                failures.push(`${uploadFile.name}: ${data.error || "Upload failed."}`);
+                failures.push(
+                  `${uploadFile.name}: ${data.error || "Upload failed."}`,
+                );
               }
             } catch {
               failedFiles.push(uploadFile);
@@ -125,7 +123,10 @@ export function UploadImage() {
             setError(
               `${files.length - failedFiles.length} of ${files.length} uploaded. ${failures[0]}`,
             );
-            toast("error", `${failedFiles.length} image${failedFiles.length === 1 ? "" : "s"} could not be uploaded.`);
+            toast(
+              "error",
+              `${failedFiles.length} image${failedFiles.length === 1 ? "" : "s"} could not be uploaded.`,
+            );
             const remainingPreviews = failedFiles.map((file) => {
               const originalIndex = files.indexOf(file);
               return previews[originalIndex];
@@ -145,7 +146,10 @@ export function UploadImage() {
           } else {
             const count = files.length;
             clearSelection();
-            toast("success", `${count} image${count === 1 ? "" : "s"} uploaded successfully.`);
+            toast(
+              "success",
+              `${count} image${count === 1 ? "" : "s"} uploaded successfully.`,
+            );
             router.refresh();
           }
         } catch {
@@ -247,7 +251,9 @@ export function UploadImage() {
       <button className="button primary" disabled={pending}>
         {pending
           ? `Uploading ${uploadProgress}…`
-          : `Upload ${files.length || "image"}${files.length === 1 ? "" : "s"}`}
+          : files.length
+            ? `Upload ${files.length} image${files.length === 1 ? "" : "s"}`
+            : "Upload images"}
       </button>
     </form>
   );
@@ -325,6 +331,12 @@ export function HomeBannerPicker({
   const [previewAssetId, setPreviewAssetId] = useState(
     selectedSlides[0]?.assetId || "",
   );
+  const [choosingFor, setChoosingFor] = useState<number | null>(null);
+  const [pendingLocalFile, setPendingLocalFile] = useState<File | null>(null);
+  const [localFilePreview, setLocalFilePreview] = useState("");
+  const localFilePreviewRef = useRef("");
+  const [uploadingLocalFile, setUploadingLocalFile] = useState(false);
+  const localFileInputRef = useRef<HTMLInputElement>(null);
   const previewSlide =
     selectedSlides.find((slide) => slide.assetId === previewAssetId) ||
     selectedSlides[0];
@@ -332,6 +344,21 @@ export function HomeBannerPicker({
     error: "",
   });
   useActionToast(state);
+  const toast = useAdminToast();
+  useEffect(
+    () => () => {
+      if (localFilePreviewRef.current)
+        URL.revokeObjectURL(localFilePreviewRef.current);
+    },
+    [],
+  );
+  function clearPendingLocalFile() {
+    if (localFilePreviewRef.current)
+      URL.revokeObjectURL(localFilePreviewRef.current);
+    localFilePreviewRef.current = "";
+    setLocalFilePreview("");
+    setPendingLocalFile(null);
+  }
   const updateSlide = (index: number, updates: Partial<BannerSlide>) => {
     setSlides((current) =>
       current.map((slide, slot) =>
@@ -339,6 +366,48 @@ export function HomeBannerPicker({
       ),
     );
   };
+
+  async function uploadLocalBannerImage() {
+    if (!pendingLocalFile || choosingFor === null) return;
+    setUploadingLocalFile(true);
+    try {
+      const upload = new FormData();
+      upload.set("file", pendingLocalFile);
+      const response = await fetch("/api/uploads", {
+        method: "POST",
+        body: upload,
+      });
+      const result = await response.json();
+      if (!response.ok || !result.id)
+        throw new Error(result.error || "Image upload failed.");
+      const title = pendingLocalFile.name.replace(/\.[^.]+$/, "").slice(0, 300);
+      updateSlide(choosingFor, {
+        assetId: String(result.id),
+        mobileAssetId: "",
+        link: "",
+        title: "",
+        alt: title,
+      });
+      setPreviewAssetId(String(result.id));
+      clearPendingLocalFile();
+      setChoosingFor(null);
+      if (localFileInputRef.current) localFileInputRef.current.value = "";
+      toast("success", "Banner image uploaded and selected.");
+    } catch (error) {
+      toast(
+        "error",
+        error instanceof Error ? error.message : "Image upload failed.",
+      );
+    } finally {
+      setUploadingLocalFile(false);
+    }
+  }
+
+  function cancelLocalBannerImage() {
+    clearPendingLocalFile();
+    setChoosingFor(null);
+    if (localFileInputRef.current) localFileInputRef.current.value = "";
+  }
 
   return (
     <>
@@ -357,7 +426,10 @@ export function HomeBannerPicker({
           </div>
           <p className="muted">{selectedIds.length} of 3 slides selected</p>
         </div>
-        <section className="home-banner-live-preview" aria-label="Banner preview">
+        <section
+          className="home-banner-live-preview"
+          aria-label="Banner preview"
+        >
           {previewSlide ? (
             <>
               <MediaImage
@@ -379,7 +451,10 @@ export function HomeBannerPicker({
           )}
         </section>
         {selectedSlides.length > 1 && (
-          <div className="home-banner-preview-select" aria-label="Preview slide">
+          <div
+            className="home-banner-preview-select"
+            aria-label="Preview slide"
+          >
             {selectedSlides.map((slide, index) => (
               <button
                 key={slide.assetId}
@@ -392,46 +467,100 @@ export function HomeBannerPicker({
             ))}
           </div>
         )}
+        <input
+          ref={localFileInputRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          hidden
+          onChange={(event) => {
+            const file = event.currentTarget.files?.[0];
+            if (!file) return;
+            if (
+              !new Set(["image/jpeg", "image/png", "image/webp"]).has(file.type)
+            ) {
+              toast("error", "Choose a JPEG, PNG, or WebP image.");
+              event.currentTarget.value = "";
+              return;
+            }
+            if (file.size > 4 * 1024 * 1024) {
+              toast("error", "Choose an image no larger than 4 MB.");
+              event.currentTarget.value = "";
+              return;
+            }
+            if (localFilePreviewRef.current)
+              URL.revokeObjectURL(localFilePreviewRef.current);
+            const previewUrl = URL.createObjectURL(file);
+            localFilePreviewRef.current = previewUrl;
+            setLocalFilePreview(previewUrl);
+            setPendingLocalFile(file);
+          }}
+        />
+        {pendingLocalFile && localFilePreview && choosingFor !== null && (
+          <div className="home-banner-file-modal-backdrop">
+            <section
+              className="home-banner-file-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="home-banner-file-modal-title"
+            >
+              <div className="home-banner-file-modal-heading">
+                <div>
+                  <h3 id="home-banner-file-modal-title">
+                    Preview banner image
+                  </h3>
+                  <p className="muted">For banner slide {choosingFor + 1}</p>
+                </div>
+                <button
+                  className="button secondary"
+                  type="button"
+                  disabled={uploadingLocalFile}
+                  onClick={cancelLocalBannerImage}
+                >
+                  Close
+                </button>
+              </div>
+              <div className="home-banner-local-preview-wrap">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={localFilePreview}
+                  alt={`Preview of ${pendingLocalFile.name}`}
+                  className="home-banner-local-preview"
+                />
+              </div>
+              <p className="home-banner-file-name">{pendingLocalFile.name}</p>
+              <div className="home-banner-file-modal-actions">
+                <button
+                  className="button secondary"
+                  type="button"
+                  disabled={uploadingLocalFile}
+                  onClick={() => {
+                    if (localFileInputRef.current)
+                      localFileInputRef.current.value = "";
+                    localFileInputRef.current?.click();
+                  }}
+                >
+                  Choose another
+                </button>
+                <button
+                  className="button primary"
+                  type="button"
+                  disabled={uploadingLocalFile}
+                  onClick={() => void uploadLocalBannerImage()}
+                >
+                  {uploadingLocalFile ? "Uploading…" : "Use this image"}
+                </button>
+              </div>
+            </section>
+          </div>
+        )}
         <div className="home-banner-slots">
           {slides.map((slide, index) => {
-            const imageOptions = mediaOptions.filter(
-              (option) =>
-                option.id === slide.assetId || !selectedIds.includes(option.id),
-            );
             return (
               <section className="home-banner-slot" key={index}>
                 <header>
                   <span>0{index + 1}</span>
                   <h3>Banner slide {index + 1}</h3>
                 </header>
-                <label className="field">
-                  Main image
-                  <select
-                    value={slide.assetId}
-                    aria-label={`Main image for banner slide ${index + 1}`}
-                    onChange={(event) =>
-                      updateSlide(index, {
-                        assetId: event.target.value,
-                        link: "",
-                        title: "",
-                        alt:
-                          event.target.value === slide.assetId
-                            ? slide.alt
-                            : mediaOptions.find(
-                                (option) => option.id === event.target.value,
-                              )?.label || "",
-                        mobileAssetId: "",
-                      })
-                    }
-                  >
-                    <option value="">No slide</option>
-                    {imageOptions.map((option) => (
-                      <option key={option.id} value={option.id}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
                 {slide.assetId ? (
                   <MediaImage
                     id={slide.assetId}
@@ -439,8 +568,20 @@ export function HomeBannerPicker({
                     className="home-banner-preview"
                   />
                 ) : (
-                  <div className="home-banner-empty">Choose an image above</div>
+                  <div className="home-banner-empty">
+                    Choose an image for this slide
+                  </div>
                 )}
+                <button
+                  className="button secondary home-banner-choose-image"
+                  type="button"
+                  onClick={() => {
+                    setChoosingFor(index);
+                    localFileInputRef.current?.click();
+                  }}
+                >
+                  {slide.assetId ? "Change image" : "Choose image"}
+                </button>
                 <label className="field">
                   Banner title
                   <input
@@ -561,8 +702,9 @@ export function HomeBannerPicker({
           })}
         </div>
         <p>
-          Upload images from the Media Upload page first. Choose a separate
-          portrait image for mobile when needed.
+          Choose each main banner image from your computer. The selected image
+          is uploaded to the Media Library; choose a separate mobile image from
+          your existing media when needed.
         </p>
         {selectedSlides.map((slide) => (
           <div hidden key={slide.assetId}>

@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { mkdir } from "node:fs/promises";
+import { mkdir, rm } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { chromium, expect, type Browser } from "@playwright/test";
@@ -8,6 +8,12 @@ import sharp from "sharp";
 import { freePort, testDatabase } from "../tests/helpers/database";
 import { seedCatalog } from "../src/server/services/seed-core";
 
+// Each run uses a new in-memory database; cached public pages from an earlier
+// run must not be served against that database.
+await rm(path.join(process.cwd(), ".next", "cache", "fetch-cache"), {
+  recursive: true,
+  force: true,
+});
 const fixture = await testDatabase();
 await seedCatalog(fixture.db);
 const port = await freePort();
@@ -202,7 +208,7 @@ try {
   await page
     .getByRole("button", { name: "Publish saved revision", exact: true })
     .click();
-  await expect(page.getByRole("status")).toContainText(
+  await expect(page.locator(".admin-toast.success").last()).toContainText(
     "Publication state updated",
   );
   await expect
@@ -245,15 +251,22 @@ try {
   })
     .png()
     .toBuffer();
-  await page.locator('input[type="file"]').setInputFiles({
+  const mediaFileChooser = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Browse images" }).click();
+  await (
+    await mediaFileChooser
+  ).setFiles({
     name: "browser-test.png",
     mimeType: "image/png",
     buffer: png,
   });
+  await expect(page.getByText("1 image selected")).toBeVisible();
   const uploaded = page.waitForResponse(
     (r) => r.url().endsWith("/api/uploads") && r.request().method() === "POST",
   );
-  await page.getByRole("button", { name: "Upload image", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Upload 1 image", exact: true })
+    .click();
   const uploadResponse = await uploaded;
   if (uploadResponse.status() !== 201)
     throw new Error(await uploadResponse.text());
@@ -316,92 +329,69 @@ try {
   console.log(
     "PASS image upload, album publication, and media privacy after archive",
   );
-  const bannerAssetIds = [assetId];
-  for (let index = 2; index <= 3; index++) {
-    const response = await ownerContext.request.post(`${origin}/api/uploads`, {
-      headers: { origin },
-      multipart: {
-        file: {
-          name: `banner-${index}.png`,
-          mimeType: "image/png",
-          buffer: png,
-        },
-      },
+  await page.goto(`${origin}/admin/media/home-banner`);
+  const bannerSlots = page.locator(".home-banner-slot");
+  await expect(bannerSlots).toHaveCount(3);
+  for (let index = 0; index < 3; index++) {
+    const bannerFileChooser = page.waitForEvent("filechooser");
+    await bannerSlots
+      .nth(index)
+      .getByRole("button", { name: "Choose image" })
+      .click();
+    await (
+      await bannerFileChooser
+    ).setFiles({
+      name: `banner-${index + 1}.png`,
+      mimeType: "image/png",
+      buffer: png,
     });
-    expect(response.status()).toBe(201);
-    const { id } = await response.json();
-    bannerAssetIds.push(id);
+    await expect(
+      page.getByRole("dialog", { name: "Preview banner image" }),
+    ).toBeVisible();
+    const uploadedBanner = page.waitForResponse(
+      (response) =>
+        response.url().endsWith("/api/uploads") &&
+        response.request().method() === "POST",
+    );
+    await page.getByRole("button", { name: "Use this image" }).click();
+    const bannerResponse = await uploadedBanner;
+    expect(bannerResponse.status()).toBe(201);
+    const { id } = await bannerResponse.json();
     const row = await fixture.db.mediaAsset.findUniqueOrThrow({
       where: { id },
     });
     generatedKeys.push(row.storageKey);
-  }
-  const homeRecord = await fixture.db.contentRecord.findUniqueOrThrow({
-    where: { kind_slug: { kind: "PAGE", slug: "home" } },
-  });
-  await page.goto(`${origin}/admin/pages/${homeRecord.id}`);
-  const bannerEditor = page.getByRole("group", {
-    name: "Banner images (up to 3)",
-  });
-  await expect(bannerEditor.getByRole("combobox")).toHaveCount(3);
-  for (let index = 0; index < 3; index++) {
-    await bannerEditor
-      .getByLabel(`Image ${index + 1}`, { exact: true })
-      .selectOption(bannerAssetIds[index]);
-    await bannerEditor
-      .getByLabel("Alt text", { exact: true })
+    await bannerSlots
       .nth(index)
+      .getByLabel(`Banner title for slide ${index + 1}`)
+      .fill(`Research at CIKI ${index + 1}`);
+    await bannerSlots
+      .nth(index)
+      .getByLabel(`Alt text for slide ${index + 1}`)
       .fill(`Banner research photo ${index + 1}`);
   }
-  await page.getByRole("button", { name: "Save private draft" }).click();
-  await page.waitForURL(/\?saved=1$/);
-  await visitor.goto(`${origin}/`);
-  await expect(
-    visitor.locator(".banner-gallery img[src^='/api/media/']"),
-  ).toHaveCount(0);
-  await page
-    .getByRole("button", { name: "Publish saved revision", exact: true })
-    .click();
-  await expect(page.getByRole("status")).toContainText(
-    "Publication state updated",
+  await page.getByRole("button", { name: "Publish selected images" }).click();
+  await expect(page.locator(".admin-toast.success").last()).toContainText(
+    "Home banner updated.",
   );
   await visitor.goto(`${origin}/`);
-  await expect(visitor.locator(".banner-gallery .banner-photo")).toHaveCount(3);
-  for (let index = 0; index < 3; index++)
-    await expect(
-      visitor.getByRole("img", { name: `Banner research photo ${index + 1}` }),
-    ).toBeVisible();
-  await visitor.mouse.move(0, 0);
-  const layers = await visitor
-    .locator(".banner-photo")
-    .evaluateAll((cards) =>
-      cards.map((card) => (card as HTMLElement).style.zIndex).join(","),
+  const banner = visitor.locator(".banner-gallery");
+  const controls = banner
+    .getByRole("group", { name: "Choose a banner image" })
+    .getByRole("button");
+  await expect(controls).toHaveCount(3);
+  for (let index = 0; index < 3; index++) {
+    await controls.nth(index).click();
+    await expect(banner.locator(".banner-photo-stage")).toHaveAttribute(
+      "aria-label",
+      `Banner research photo ${index + 1}`,
     );
-  await expect
-    .poll(
-      () =>
-        visitor
-          .locator(".banner-photo")
-          .evaluateAll((cards) =>
-            cards.map((card) => (card as HTMLElement).style.zIndex).join(","),
-          ),
-      { timeout: 10_000 },
-    )
-    .not.toBe(layers);
-  await visitor.locator(".banner-gallery").focus();
-  const pausedLayout = await visitor
-    .locator(".banner-photo")
-    .evaluateAll((cards) => cards.map((card) => card.getAttribute("style")));
-  await visitor.waitForTimeout(6500);
-  expect(
-    await visitor
-      .locator(".banner-photo")
-      .evaluateAll((cards) => cards.map((card) => card.getAttribute("style"))),
-  ).toEqual(pausedLayout);
-  console.log("PASS layered photos change alignment and stop when paused");
-  console.log(
-    "PASS selecting, saving, publishing, and showing three banner images together",
-  );
+    await expect(controls.nth(index)).toHaveAttribute("aria-pressed", "true");
+    await expect(
+      banner.getByRole("heading", { name: `Research at CIKI ${index + 1}` }),
+    ).toBeVisible();
+  }
+  console.log("PASS selecting, publishing, and switching three banner images");
   await page.goto(`${origin}/admin/recruitment/new`);
   await page
     .getByLabel("Title", { exact: true })
@@ -417,7 +407,7 @@ try {
   await page
     .getByRole("button", { name: "Publish saved revision", exact: true })
     .click();
-  await expect(page.getByRole("status")).toContainText(
+  await expect(page.locator(".admin-toast.success").last()).toContainText(
     "Publication state updated",
   );
   await visitor.goto(`${origin}/recruitment`);
@@ -441,7 +431,7 @@ try {
   await page.getByRole("button", { name: "Save draft", exact: true }).click();
   await page.waitForURL(/\/admin\/achievements\/[^/]+\?saved=1/);
   await page.getByRole("button", { name: /Publish saved revision/ }).click();
-  await expect(page.getByRole("status")).toContainText(
+  await expect(page.locator(".admin-toast.success").last()).toContainText(
     "Publication state updated",
   );
   await visitor.goto(`${origin}/achievements/browser-paper`);
@@ -457,7 +447,9 @@ try {
     .getByLabel("Office address", { exact: true })
     .fill("Test office, isolated database");
   await page.getByRole("button", { name: "Save and publish settings" }).click();
-  await expect(page.getByRole("status")).toContainText("Settings published.");
+  await expect(page.locator(".admin-toast.success").last()).toContainText(
+    "Settings published.",
+  );
   await expect
     .poll(
       async () =>

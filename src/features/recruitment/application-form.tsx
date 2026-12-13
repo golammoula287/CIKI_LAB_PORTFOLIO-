@@ -1,7 +1,47 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { submitApplication } from "@/server/actions/applications";
+
+const draftLifetime = 24 * 60 * 60 * 1000;
+
+function draftKey(positionId: string) {
+  return `ciki-recruitment-application:${positionId}`;
+}
+
+function saveDraft(form: HTMLFormElement, positionId: string) {
+  const values: Record<string, string[]> = {};
+  const controls = form.querySelectorAll<
+    HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+  >("input[name], textarea[name], select[name]");
+  controls.forEach((control) => {
+    const { name } = control;
+    if (
+      !name ||
+      name === "website" ||
+      (control instanceof HTMLInputElement &&
+        ["file", "hidden"].includes(control.type))
+    )
+      return;
+    const value =
+      control instanceof HTMLInputElement &&
+      ["checkbox", "radio"].includes(control.type)
+        ? control.checked
+          ? control.value
+          : null
+        : control.value;
+    if (value === null) return;
+    (values[name] ??= []).push(value);
+  });
+  try {
+    localStorage.setItem(
+      draftKey(positionId),
+      JSON.stringify({ expiresAt: Date.now() + draftLifetime, values }),
+    );
+  } catch {
+    // Storage can be unavailable in private browsing or when device storage is full.
+  }
+}
 
 export function ApplicationForm({
   positionId,
@@ -15,6 +55,64 @@ export function ApplicationForm({
   });
   const [clientError, setClientError] = useState("");
   const [photoPreview, setPhotoPreview] = useState("");
+  const draftRestoredNoticeRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    draftRestoredNoticeRef.current?.setAttribute("hidden", "");
+    try {
+      const key = draftKey(positionId);
+      const stored = localStorage.getItem(key);
+      if (!stored) return;
+      const draft = JSON.parse(stored) as {
+        expiresAt?: number;
+        values?: Record<string, string[]>;
+      };
+      if (!draft.expiresAt || draft.expiresAt <= Date.now() || !draft.values) {
+        localStorage.removeItem(key);
+        return;
+      }
+      const form = document.querySelector<HTMLFormElement>(
+        ".application-form[data-position-id]",
+      );
+      if (!form) return;
+      form
+        .querySelectorAll<
+          HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+        >("input[name], textarea[name], select[name]")
+        .forEach((control) => {
+          const values = draft.values?.[control.name];
+          if (!values) return;
+          if (
+            control instanceof HTMLInputElement &&
+            ["checkbox", "radio"].includes(control.type)
+          ) {
+            control.checked = values.includes(control.value);
+          } else if (!(
+            control instanceof HTMLInputElement &&
+            ["file", "hidden"].includes(control.type)
+          )) {
+            control.value = values[0] ?? "";
+          }
+        });
+      draftRestoredNoticeRef.current?.removeAttribute("hidden");
+    } catch {
+      // Ignore malformed or unavailable browser storage.
+    }
+  }, [positionId]);
+  useEffect(() => {
+    if (!state.error && !clientError) return;
+    const form = document.querySelector<HTMLFormElement>(
+      ".application-form[data-position-id]",
+    );
+    if (form) saveDraft(form, positionId);
+  }, [clientError, positionId, state.error]);
+  useEffect(() => {
+    if (!state.success) return;
+    try {
+      localStorage.removeItem(draftKey(positionId));
+    } catch {
+      // Ignore unavailable browser storage.
+    }
+  }, [positionId, state.success]);
   useEffect(
     () => () => {
       if (photoPreview) URL.revokeObjectURL(photoPreview);
@@ -26,6 +124,7 @@ export function ApplicationForm({
       <div className="application-success" role="status">
         <strong>Application received</strong>
         <p>{state.success}</p>
+        {state.notice && <p>{state.notice}</p>}
       </div>
     );
   }
@@ -33,8 +132,12 @@ export function ApplicationForm({
     <form
       action={action}
       className="application-form panel"
+      data-position-id={positionId}
+      onChangeCapture={(event) => saveDraft(event.currentTarget, positionId)}
+      onInvalidCapture={(event) => saveDraft(event.currentTarget, positionId)}
       onSubmit={(event) => {
         const form = event.currentTarget;
+        saveDraft(form, positionId);
         const resume = form.elements.namedItem("resume");
         const photo = form.elements.namedItem("profilePhoto");
         const resumeFile =
@@ -67,6 +170,20 @@ export function ApplicationForm({
       </label>
       <h2>Apply for this position</h2>
       <p>Complete the form below. Fields marked * are required.</p>
+      <p className="application-draft-notice">
+        This browser keeps your text and selections for up to 24 hours to help
+        recover from an error. Uploaded files must be selected again after a
+        reload.
+      </p>
+      <p
+        className="application-draft-notice"
+        role="status"
+        ref={draftRestoredNoticeRef}
+        hidden
+      >
+        Your saved form details were restored. Please select your profile image
+        and CV again.
+      </p>
       <div className="form-grid">
         <h3 className="application-section-heading">Personal details</h3>
         <label className="field">
@@ -111,15 +228,26 @@ export function ApplicationForm({
             placeholder="A short introduction that could be adapted into your People profile"
           />
         </label>
-        <label className="field full-width">
-          Education and qualification *
+        <label className="field">
+          Education *
           <textarea
             name="education"
             required
             minLength={2}
             maxLength={400}
-            rows={3}
-            placeholder="Degree, institution, graduation year"
+            rows={4}
+            placeholder="Schools, colleges, or universities attended"
+          />
+        </label>
+        <label className="field">
+          Qualification *
+          <textarea
+            name="qualification"
+            required
+            minLength={2}
+            maxLength={1200}
+            rows={4}
+            placeholder="Degrees, certificates, subjects, institutions, and years"
           />
         </label>
         <h3 className="application-section-heading">Research and experience</h3>
@@ -180,14 +308,25 @@ export function ApplicationForm({
           </fieldset>
         )}
         <label className="field full-width">
-          Relevant experience and skills *
+          Skills *
+          <textarea
+            name="skills"
+            required
+            minLength={2}
+            maxLength={3000}
+            rows={4}
+            placeholder="Research, technical, communication, and other relevant skills"
+          />
+        </label>
+        <label className="field full-width">
+          Relevant experience *
           <textarea
             name="experience"
             required
             minLength={10}
             maxLength={5000}
             rows={5}
-            placeholder="Describe relevant work, research, projects, tools, and skills"
+            placeholder="Describe relevant roles, research, projects, and responsibilities"
           />
         </label>
         <label className="field">
@@ -250,6 +389,8 @@ export function ApplicationForm({
             Add a clear image for your candidate profile. Max 300 KB.
           </span>
           {photoPreview && (
+            // Browser-only blob preview cannot be optimized by the image service.
+            // eslint-disable-next-line @next/next/no-img-element
             <img
               className="application-photo-preview"
               src={photoPreview}

@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { permanentRedirect } from "next/navigation";
+import { unstable_cache } from "next/cache";
 import { getDb } from "@/server/db";
 import { getEnv } from "@/lib/env";
 import { parseContent, publicPath, type Kind } from "@/features/content/schema";
@@ -8,13 +9,23 @@ import { defaultSettings, settingsSchema } from "@/features/settings/schema";
 import { departments as initialDepartments } from "@/lib/catalog";
 import type { Prisma } from "@/generated/prisma/client";
 import { PAGE_SIZE } from "@/lib/pagination";
+const readSettings = unstable_cache(
+  async () => {
+    if (!getEnv().DATABASE_URL) return { data: defaultSettings, version: 0 };
+    const row = await getDb().siteSettings.findUnique({
+      where: { id: "site" },
+    });
+    return {
+      data: row ? settingsSchema.parse(row.payload) : defaultSettings,
+      version: row?.version || 0,
+    };
+  },
+  ["site-settings"],
+  { tags: ["site-settings"], revalidate: 300 },
+);
+
 export const getSettings = cache(async () => {
-  if (!getEnv().DATABASE_URL) return { data: defaultSettings, version: 0 };
-  const row = await getDb().siteSettings.findUnique({ where: { id: "site" } });
-  return {
-    data: row ? settingsSchema.parse(row.payload) : defaultSettings,
-    version: row?.version || 0,
-  };
+  return readSettings();
 });
 export async function publicContent(
   kind: Kind,
@@ -57,82 +68,94 @@ export async function publicContent(
       total: filtered.length,
     };
   }
-  const where: Prisma.ContentRecordWhereInput = {
-    kind,
-    archivedAt: null,
-    publishedRevision: {
-      is: {
-        ...(options.q
-          ? {
-              OR: [
-                {
-                  title: {
-                    contains: options.q.slice(0, 200),
-                    mode: "insensitive",
+  const readList = unstable_cache(
+    async () => {
+      const where: Prisma.ContentRecordWhereInput = {
+        kind,
+        archivedAt: null,
+        publishedRevision: {
+          is: {
+            ...(options.q
+              ? {
+                  OR: [
+                    {
+                      title: {
+                        contains: options.q.slice(0, 200),
+                        mode: "insensitive",
+                      },
+                    },
+                    {
+                      summary: {
+                        contains: options.q.slice(0, 200),
+                        mode: "insensitive",
+                      },
+                    },
+                  ],
+                }
+              : {}),
+            ...(options.category ? { categoryId: options.category } : {}),
+            ...(options.membersOnly && !options.category
+              ? { categoryId: { not: null } }
+              : {}),
+            ...(options.advisory !== undefined
+              ? { advisory: options.advisory }
+              : {}),
+            ...(options.department
+              ? {
+                  links: {
+                    some: {
+                      targetId: options.department,
+                      target: {
+                        archivedAt: null,
+                        publishedRevisionId: { not: null },
+                      },
+                    },
                   },
-                },
-                {
-                  summary: {
-                    contains: options.q.slice(0, 200),
-                    mode: "insensitive",
-                  },
-                },
-              ],
-            }
-          : {}),
-        ...(options.category ? { categoryId: options.category } : {}),
-        ...(options.membersOnly && !options.category
-          ? { categoryId: { not: null } }
-          : {}),
-        ...(options.advisory !== undefined
-          ? { advisory: options.advisory }
-          : {}),
-        ...(options.department
-          ? {
-              links: {
-                some: {
-                  targetId: options.department,
-                  target: {
-                    archivedAt: null,
-                    publishedRevisionId: { not: null },
-                  },
-                },
-              },
-            }
-          : {}),
-        ...(options.open
-          ? {
-              closed: false,
-              AND: [
-                { OR: [{ deadline: null }, { deadline: { gt: new Date() } }] },
-              ],
-            }
-          : {}),
-      },
+                }
+              : {}),
+            ...(options.open
+              ? {
+                  closed: false,
+                  AND: [
+                    {
+                      OR: [
+                        { deadline: null },
+                        { deadline: { gt: new Date() } },
+                      ],
+                    },
+                  ],
+                }
+              : {}),
+          },
+        },
+      };
+      const [rows, total] = await Promise.all([
+        getDb().contentRecord.findMany({
+          where,
+          include: { publishedRevision: true },
+          orderBy: [
+            { publishedRevision: { sortOrder: "asc" } },
+            { createdAt: "desc" },
+          ],
+          skip: ((options.page || 1) - 1) * PAGE_SIZE,
+          take: Math.min(options.limit || PAGE_SIZE, 1000),
+        }),
+        getDb().contentRecord.count({ where }),
+      ]);
+      return {
+        total,
+        entries: rows.map((row) => ({
+          id: row.id,
+          slug: row.slug,
+          updatedAt: row.updatedAt,
+          data: parseContent(kind, row.publishedRevision!.payload),
+        })),
+      };
     },
-  };
-  const [rows, total] = await Promise.all([
-    getDb().contentRecord.findMany({
-      where,
-      include: { publishedRevision: true },
-      orderBy: [
-        { publishedRevision: { sortOrder: "asc" } },
-        { createdAt: "desc" },
-      ],
-      skip: ((options.page || 1) - 1) * PAGE_SIZE,
-      take: Math.min(options.limit || PAGE_SIZE, 1000),
-    }),
-    getDb().contentRecord.count({ where }),
-  ]);
-  return {
-    total,
-    entries: rows.map((row) => ({
-      id: row.id,
-      slug: row.slug,
-      updatedAt: row.updatedAt,
-      data: parseContent(kind, row.publishedRevision!.payload),
-    })),
-  };
+    [kind, JSON.stringify(options)],
+    { tags: ["public-content"], revalidate: 300 },
+  );
+  return readList();
 }
 export const getPublicContent = cache(async (kind: Kind, slug: string) => {
   if (!getEnv().DATABASE_URL) {
@@ -151,24 +174,31 @@ export const getPublicContent = cache(async (kind: Kind, slug: string) => {
     }
     return null;
   }
-  const record = await getDb().contentRecord.findUnique({
-    where: { kind_slug: { kind, slug } },
-    include: { publishedRevision: true },
+  const readRecord = unstable_cache(
+    async () => {
+      const record = await getDb().contentRecord.findUnique({
+        where: { kind_slug: { kind, slug } },
+        include: { publishedRevision: true },
+      });
+      if (record?.publishedRevision && !record.archivedAt)
+        return {
+          id: record.id,
+          slug: record.slug,
+          data: parseContent(kind, record.publishedRevision.payload),
+        };
+      return null;
+    },
+    [kind, slug],
+    { tags: ["public-content"], revalidate: 300 },
+  );
+  const record = await readRecord();
+  if (record) return record;
+  const alias = await getDb().contentRedirect.findUnique({
+    where: { kind_oldSlug: { kind, oldSlug: slug } },
+    include: { record: true },
   });
-  if (record?.publishedRevision && !record.archivedAt)
-    return {
-      id: record.id,
-      slug: record.slug,
-      data: parseContent(kind, record.publishedRevision.payload),
-    };
-  if (!record) {
-    const alias = await getDb().contentRedirect.findUnique({
-      where: { kind_oldSlug: { kind, oldSlug: slug } },
-      include: { record: true },
-    });
-    if (alias?.record.publishedRevisionId && !alias.record.archivedAt)
-      permanentRedirect(publicPath(kind, alias.record.slug));
-  }
+  if (alias?.record.publishedRevisionId && !alias.record.archivedAt)
+    permanentRedirect(publicPath(kind, alias.record.slug));
   return null;
 });
 export async function contentChoices() {

@@ -4,7 +4,11 @@ import { MediaSectionNav } from "@/features/media/media-section-nav";
 import { getPublicContent } from "@/server/services/content";
 import { getDb } from "@/server/db";
 import { requireStaff } from "@/server/auth";
-import { parseContent, positionIsOpen, publicPath } from "@/features/content/schema";
+import {
+  parseContent,
+  positionIsOpen,
+  publicPath,
+} from "@/features/content/schema";
 
 export default async function HomeBannerPage() {
   const user = await requireStaff();
@@ -58,12 +62,15 @@ export default async function HomeBannerPage() {
             recruitmentOptions={recruitmentOptions}
           >
             <p className="muted">
-              Need another image? <Link href="/admin/media">Upload it here</Link>.
+              Need another image?{" "}
+              <Link href="/admin/media">Upload it here</Link>.
             </p>
           </HomeBannerPicker>
         </section>
       ) : (
-        <p className="notice">Only administrators can update the Home banner.</p>
+        <p className="notice">
+          Only administrators can update the Home banner.
+        </p>
       )}
     </>
   );

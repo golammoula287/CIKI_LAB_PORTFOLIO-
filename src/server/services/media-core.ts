@@ -51,35 +51,12 @@ export async function purgeMediaRecord(
 ) {
   return db.$transaction(async (tx) => {
     await actorIn(tx, actorId, "publish");
-    const asset = await tx.mediaAsset.findUnique({
-      where: { id },
-      include: { _count: { select: { logoFor: true } } },
-    });
+    const asset = await tx.mediaAsset.findUnique({ where: { id } });
     if (!asset) throw new UserFacingError("Image not found.");
-    if (asset._count.logoFor)
-      throw new UserFacingError("Remove this image as the site logo first.");
-
-    const home = await tx.contentRecord.findUnique({
-      where: { kind_slug: { kind: "PAGE", slug: "home" } },
-      include: { publishedRevision: true },
+    await tx.siteSettings.updateMany({
+      where: { logoId: id },
+      data: { logoId: null },
     });
-    if (home?.publishedRevision) {
-      const payload = home.publishedRevision.payload as Prisma.JsonObject;
-      const selectedAsBanner =
-        payload.coverId === id ||
-        (Array.isArray(payload.photos) &&
-          payload.photos.some(
-            (photo) =>
-              typeof photo === "object" &&
-              !!photo &&
-              !Array.isArray(photo) &&
-              photo.assetId === id,
-          ));
-      if (selectedAsBanner)
-        throw new UserFacingError(
-          "Uncheck this image from the Home banner before deleting it.",
-        );
-    }
 
     const references = await tx.revisionMedia.findMany({
       where: { assetId: id },

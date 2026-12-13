@@ -12,6 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/about",
     "/policies",
     "/research",
+    "/research/departments",
     "/achievements",
     "/members",
     "/advisory-panel",
@@ -38,10 +39,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
   return [
     ...base,
-    ...content.map((c) => ({
-      url: `${origin}${publicPath(c.kind, c.slug)}`,
-      lastModified: c.updatedAt,
-    })),
+    ...content.flatMap((c) => [
+      {
+        url: `${origin}${publicPath(c.kind, c.slug)}`,
+        lastModified: c.updatedAt,
+      },
+      ...(c.kind === "DEPARTMENT"
+        ? [
+            {
+              url: `${origin}/research/${c.slug}/research`,
+              lastModified: c.updatedAt,
+            },
+          ]
+        : []),
+    ]),
     ...achievements.map((a) => ({
       url: `${origin}/achievements/${a.slug}`,
       lastModified: a.updatedAt,

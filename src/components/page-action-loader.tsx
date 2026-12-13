@@ -4,14 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 
 function LoaderMonitor() {
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
   const [loading, setLoading] = useState(false);
-  const query = searchParams.toString();
-
-  useEffect(() => {
-    setLoading(false);
-  }, [pathname, query]);
 
   useEffect(() => {
     let timeout: ReturnType<typeof setTimeout>;
@@ -28,7 +21,8 @@ function LoaderMonitor() {
         event.ctrlKey ||
         event.shiftKey ||
         event.altKey
-      ) return;
+      )
+        return;
       const target = event.target;
       if (!(target instanceof Element)) return;
       const link = target.closest("a[href]");
@@ -37,14 +31,17 @@ function LoaderMonitor() {
         link.target === "_blank" ||
         link.hasAttribute("download") ||
         link.origin !== window.location.origin ||
-        link.pathname + link.search === window.location.pathname + window.location.search
-      ) return;
+        link.pathname + link.search ===
+          window.location.pathname + window.location.search
+      )
+        return;
       show();
     };
     const onSubmit = (event: SubmitEvent) => {
       const form = event.target;
       if (!(form instanceof HTMLFormElement)) return;
-      if (form.method.toLowerCase() === "get" || form.hasAttribute("action")) show();
+      if (form.method.toLowerCase() === "get" || form.hasAttribute("action"))
+        show();
     };
     const onActionStart = () => show();
     document.addEventListener("click", onClick, true);
@@ -68,9 +65,11 @@ function LoaderMonitor() {
 }
 
 export function PageActionLoader() {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   return (
     <div className="page-action-loader-root">
-      <LoaderMonitor />
+      <LoaderMonitor key={`${pathname}?${searchParams.toString()}`} />
     </div>
   );
 }

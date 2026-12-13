@@ -12,6 +12,7 @@ export function ContentView({
   timezone = "Asia/Dhaka",
   recordId,
   applicationDepartments = [],
+  optimizedImages = false,
 }: {
   kind: Kind;
   data: ContentData;
@@ -19,6 +20,7 @@ export function ContentView({
   timezone?: string;
   recordId?: string;
   applicationDepartments?: { id: string; label: string }[];
+  optimizedImages?: boolean;
 }) {
   const isPerson = kind === "PERSON";
   return (
@@ -32,12 +34,21 @@ export function ContentView({
               id={data.coverId}
               alt={data.title}
               className="content-image person-profile-image"
+              optimized={optimizedImages}
+              sizes="(max-width: 760px) 100vw, 40vw"
             />
           )}
         </div>
       ) : (
         <>
-          {data.coverId && <MediaImage id={data.coverId} alt={data.title} />}
+          {data.coverId && (
+            <MediaImage
+              id={data.coverId}
+              alt={data.title}
+              optimized={optimizedImages}
+              sizes="(max-width: 760px) 100vw, 760px"
+            />
+          )}
           <p className="content-intro">{data.summary}</p>
         </>
       )}
@@ -148,7 +159,12 @@ export function ContentView({
           <div className="photo-grid">
             {data.photos.map((p, i) => (
               <figure key={`${p.assetId}-${i}`}>
-                <MediaImage id={p.assetId} alt={p.alt} />
+                <MediaImage
+                  id={p.assetId}
+                  alt={p.alt}
+                  optimized={optimizedImages}
+                  sizes="(max-width: 760px) 100vw, 50vw"
+                />
                 {p.caption && <figcaption>{p.caption}</figcaption>}
               </figure>
             ))}

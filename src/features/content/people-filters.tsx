@@ -18,14 +18,18 @@ export function PeopleFilters({
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const current = Object.fromEntries(searchParams.entries());
 
-  useEffect(() => () => {
-    if (timer.current) clearTimeout(timer.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+    },
+    [],
+  );
 
   function apply(form: HTMLFormElement) {
     const params = new URLSearchParams();
     new FormData(form).forEach((value, key) => {
-      if (typeof value === "string" && value.trim()) params.set(key, value.trim());
+      if (typeof value === "string" && value.trim())
+        params.set(key, value.trim());
     });
     const query = params.toString();
     if (query !== searchParams.toString()) {
@@ -67,7 +71,9 @@ export function PeopleFilters({
         >
           <option value="">All categories</option>
           {categories.map((option) => (
-            <option value={option.id} key={option.id}>{option.label}</option>
+            <option value={option.id} key={option.id}>
+              {option.label}
+            </option>
           ))}
         </select>
       </label>
@@ -80,7 +86,9 @@ export function PeopleFilters({
         >
           <option value="">All departments</option>
           {departments.map((option) => (
-            <option value={option.id} key={option.id}>{option.label}</option>
+            <option value={option.id} key={option.id}>
+              {option.label}
+            </option>
           ))}
         </select>
       </label>

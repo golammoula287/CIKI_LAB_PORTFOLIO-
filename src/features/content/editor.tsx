@@ -388,7 +388,12 @@ export function ContentEditor({
       toast("error", message);
       return;
     }
-    if (files.some((file) => !["image/jpeg", "image/png", "image/webp"].includes(file.type))) {
+    if (
+      files.some(
+        (file) =>
+          !["image/jpeg", "image/png", "image/webp"].includes(file.type),
+      )
+    ) {
       const message = "Choose JPEG, PNG, or WebP images only.";
       setAlbumUploadError(message);
       toast("error", message);
@@ -415,7 +420,8 @@ export function ContentEditor({
             body: upload,
           });
           const result = await response.json();
-          if (!response.ok) throw new Error(result.error || "Photo upload failed.");
+          if (!response.ok)
+            throw new Error(result.error || "Photo upload failed.");
           const label = file.name.replace(/\.[^.]+$/, "");
           uploadedPhotos.push({
             assetId: String(result.id),
@@ -638,7 +644,8 @@ export function ContentEditor({
             <strong>Homepage banner slides</strong>
             <p>
               Manage the three banner slots, titles, alt text, and mobile images
-              on the <Link href="/admin/media/home-banner">Home banner page</Link>.
+              on the{" "}
+              <Link href="/admin/media/home-banner">Home banner page</Link>.
             </p>
           </aside>
         )}

@@ -3,6 +3,7 @@ import { PageHeading, EmptyState } from "@/components/page-heading";
 import { ContentView } from "@/components/content-view";
 import { Pagination } from "@/components/pagination";
 import { getPublishedAchievements } from "@/server/services/achievements";
+import { AchievementAuthors } from "@/components/achievement-authors";
 import { getPublicContent, publicContent } from "@/server/services/content";
 import { AchievementFilters } from "@/features/achievements/filters";
 import { pageNumber, type SearchParams } from "@/lib/pagination";
@@ -54,18 +55,25 @@ export default async function Achievements({
           {result.entries.map((e) => {
             const r = e.publishedRevision!;
             return (
-              <Link
-                className="achievement-row"
-                href={`/achievements/${e.slug}`}
-                key={e.slug}
-              >
+              <article className="achievement-row" key={e.slug}>
                 <div className="eyebrow">
                   {r.type.replaceAll("_", " ")} / {r.year}
                 </div>
-                <h2>{r.title}</h2>
-                <p>{r.authors}</p>
+                <h2>
+                  <Link href={`/achievements/${e.slug}`}>{r.title}</Link>
+                </h2>
+                <AchievementAuthors
+                  authors={r.authors}
+                  entries={r.authorEntries}
+                />
                 <span className="badge">{r.status.replaceAll("_", " ")}</span>
-              </Link>
+                <Link
+                  className="research-entry-read"
+                  href={`/achievements/${e.slug}`}
+                >
+                  Read research ↗
+                </Link>
+              </article>
             );
           })}
         </div>

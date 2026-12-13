@@ -2,7 +2,7 @@
 
 The repository includes `vercel.json`, uses the Next.js preset and Node.js 24, and runs `npm run build:vercel`. That command validates the environment, generates Prisma Client, and builds Next.js. It does not migrate, seed, or change a database.
 
-Use [`.env.production.example`](../.env.production.example) as the production variable checklist. Copy your existing Neon, authentication secret, and Cloudinary values from local `.env` into Vercel; replace only the two application URLs with the deployment's actual HTTPS origin. Do not upload `.env` to Git.
+Use [`.env.production.example`](../.env.production.example) as the production variable checklist. Copy your existing Neon, authentication secret, and Cloudinary values from local `.env` into Vercel. Use `https://cikilab.org` for both application URLs in Production. Do not upload `.env` to Git.
 
 For the database already configured during this setup, the migrations, initial content, and owner account have been created. Reusing that Neon database preserves your admin login and content. Skip the initialization and first-owner steps below for that database. Demo records have been removed; do not run `db:seed:demo` for production.
 
@@ -13,8 +13,8 @@ For the database already configured during this setup, the migrations, initial c
 DATABASE_URL="your-Neon-pooled-PostgreSQL-connection"
 DIRECT_URL="your-Neon-direct-PostgreSQL-connection"
 BETTER_AUTH_SECRET="your-random-secret-of-at-least-32-characters"
-BETTER_AUTH_URL="https://your-project.vercel.app"
-NEXT_PUBLIC_APP_URL="https://your-project.vercel.app"
+BETTER_AUTH_URL="https://cikilab.org"
+NEXT_PUBLIC_APP_URL="https://cikilab.org"
 STORAGE_DRIVER="cloudinary"
 CLOUDINARY_CLOUD_NAME="your-cloud-name"
 CLOUDINARY_API_KEY="your-api-key"
@@ -36,7 +36,7 @@ Review migrations and confirm a database recovery point before applying them to 
 
 4. For the first owner, temporarily add `OWNER_EMAIL`, `OWNER_NAME`, and `OWNER_PASSWORD` (12–128 characters) to your local `.env`, then run `npm run owner:create`. Remove those variables afterward. Never put bootstrap credentials in the Vercel build configuration.
 5. Deploy on Vercel. Check `/api/health`, `/api/ready`, `/login`, and `/admin`. Upload a small image, verify draft access and publication, and check the gallery.
-6. When adding a custom domain, update both URL variables to its HTTPS origin and redeploy. Restart the local dev server after local environment changes.
+6. Once `cikilab.org` is verified in Vercel, set both Production URL variables to `https://cikilab.org` and redeploy. Restart the local dev server after local environment changes.
 
 Use a separate Neon branch, Cloudinary product environment, and authentication secret for Preview deployments. Both URL variables must match the preview origin being tested; configure a stable preview domain if needed. Never point previews at production data by default. The build deliberately fails if required variables are absent or URLs still use HTTP/localhost.
 
@@ -54,13 +54,13 @@ References: [Vercel payload limits](https://vercel.com/docs/functions/limitation
 
 The public site, `/admin`, and `/api` share one Vercel project and one domain. No separate backend deployment or API subdomain is needed.
 
-1. Open your Vercel project, then **Settings → Domains → Add Domain**. Add your actual domain, for example `example.com`, and add `www.example.com` if you want both addresses.
-2. Choose one primary address and configure the other to redirect to it in Vercel.
-3. At the DNS provider that manages your domain, add exactly the DNS records displayed by Vercel for each address. Use the project's current suggested A record for the apex and CNAME target for `www`; do not copy a generic IP from an old tutorial. Preserve unrelated mail and verification records.
+1. In your Vercel project, confirm **Settings → Domains** lists `cikilab.org` for the **Production** environment. Add `www.cikilab.org` only if you want that alternate address.
+2. Keep `cikilab.org` as the primary address. If you add `www.cikilab.org`, set it to redirect to `cikilab.org` in Vercel.
+3. At the DNS provider that manages `cikilab.org`, add exactly the DNS records displayed by Vercel for each address. Use the project's current suggested A record for the apex and CNAME target for `www`; do not copy a generic IP from an old tutorial. Preserve unrelated mail and verification records.
 4. Wait for Vercel to show valid configuration and an active HTTPS certificate.
-5. Set Production `BETTER_AUTH_URL` and `NEXT_PUBLIC_APP_URL` to the same primary HTTPS origin, such as `https://example.com`. Redeploy. Keep `BETTER_AUTH_SECRET` unchanged so this change does not unnecessarily rotate the signing secret.
-6. Sign in again at `https://example.com/login`; test `/admin`, upload, publishing, sitemap URLs, and redirects from the alternate address. Sessions from the previous hostname do not transfer to the new hostname.
+5. In **Settings → Environment Variables**, set Production `BETTER_AUTH_URL` and `NEXT_PUBLIC_APP_URL` to `https://cikilab.org` (without a trailing slash), then redeploy. Keep `BETTER_AUTH_SECRET` unchanged so this change does not unnecessarily rotate the signing secret.
+6. Sign in again at `https://cikilab.org/login`; test `/admin`, uploads, publishing, `https://cikilab.org/sitemap.xml`, and the redirect from `www` if configured. Sessions from the previous hostname do not transfer to the new hostname.
 
-Domain ownership and DNS verification must be completed in your Vercel and registrar accounts after you push. The repository does not need your actual domain hardcoded.
+Domain ownership and DNS verification must be completed in your Vercel and registrar accounts. The URL values above configure authentication, same-origin uploads, email links, and canonical site URLs for the chosen domain.
 
 Official guide: [Vercel custom domains](https://vercel.com/docs/domains/working-with-domains/add-a-domain).

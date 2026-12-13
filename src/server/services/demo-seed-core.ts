@@ -358,7 +358,9 @@ export async function seedDemoContent(
         operation: "publish",
       });
       created.push("page:home-banner");
-      report("Added generated demonstration images to the untouched home page.");
+      report(
+        "Added generated demonstration images to the untouched home page.",
+      );
     }
   }
   for (const slug of [

@@ -76,7 +76,10 @@ export default async function ContentPage({
     extra = (
       <>
         <PeopleFilters
-          categories={categories.map((item) => ({ id: item.id, label: item.label }))}
+          categories={categories.map((item) => ({
+            id: item.id,
+            label: item.label,
+          }))}
           departments={departments.entries.map((item) => ({
             id: item.id,
             label: item.data.title,
@@ -94,6 +97,8 @@ export default async function ContentPage({
                   <MediaImage
                     id={person.data.coverId}
                     alt={person.data.title}
+                    optimized
+                    sizes="(max-width: 580px) 100vw, (max-width: 1000px) 50vw, 33vw"
                   />
                 ) : (
                   <span className="person-placeholder" aria-hidden>
@@ -225,6 +230,8 @@ export default async function ContentPage({
                   <MediaImage
                     id={a.data.coverId || a.data.photos[0].assetId}
                     alt={a.data.title}
+                    optimized
+                    sizes="(max-width: 580px) 100vw, (max-width: 1000px) 50vw, 33vw"
                   />
                 )}
                 <h2>{a.data.title}</h2>

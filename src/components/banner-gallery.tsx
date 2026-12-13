@@ -69,8 +69,7 @@ export function BannerGallery({
             alt={activePhoto.alt}
             fill
             sizes="100vw"
-            unoptimized
-            loading="eager"
+            preload
           />
         </picture>
       </div>

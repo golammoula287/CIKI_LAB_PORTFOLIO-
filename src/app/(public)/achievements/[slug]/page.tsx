@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getPublicAchievement } from "@/server/services/achievements";
 import { contentMetadata } from "@/server/services/seo";
 import { PageHeading } from "@/components/page-heading";
+import { AchievementAuthors } from "@/components/achievement-authors";
 export const dynamic = "force-dynamic";
 export async function generateMetadata({
   params,
@@ -32,20 +33,14 @@ export default async function AchievementDetail({
       <PageHeading
         eyebrow={`${revision.type.replaceAll("_", " ")} / ${revision.year}`}
         title={revision.title}
-        description={revision.authors}
+        description={revision.venue}
       />
       <span className="badge">{revision.status.replaceAll("_", " ")}</span>
-      <p>{revision.venue}</p>
-      {revision.authorEntries.some((a) => a.affiliation) && (
-        <ul>
-          {revision.authorEntries.map((a) => (
-            <li key={a.id}>
-              {a.name}
-              {a.affiliation && ` — ${a.affiliation}`}
-            </li>
-          ))}
-        </ul>
-      )}
+      <AchievementAuthors
+        authors={revision.authors}
+        entries={revision.authorEntries}
+        showAffiliations
+      />
       <div className="filter-tabs">
         {revision.departments
           .filter(

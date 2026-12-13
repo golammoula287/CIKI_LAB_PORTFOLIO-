@@ -1,5 +1,5 @@
 "use server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireStaff } from "@/server/auth";
 import { getDb } from "@/server/db";
@@ -35,6 +35,8 @@ export async function deleteMedia(
   } catch (error) {
     return { error: actionError(error) };
   }
+  revalidateTag("public-content", { expire: 0 });
+  revalidateTag("site-settings", { expire: 0 });
   revalidatePath("/", "layout");
   revalidatePath("/admin/media");
   revalidatePath("/admin/media");
@@ -76,6 +78,7 @@ export async function setHomeHeroImages(
   } catch (error) {
     return { error: actionError(error) };
   }
+  revalidateTag("public-content", { expire: 0 });
   revalidatePath("/", "layout");
   revalidatePath("/admin/media");
   revalidatePath("/admin", "layout");

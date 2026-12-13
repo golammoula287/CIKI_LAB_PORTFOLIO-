@@ -206,6 +206,8 @@ model RecruitmentApplication {
   phone                   String
   location                String
   education               String
+  qualification           String                       @default("")
+  skills                  String                       @default("")
   experience              String
   profileSummary          String                       @default("")
   orcid                   String                       @default("")

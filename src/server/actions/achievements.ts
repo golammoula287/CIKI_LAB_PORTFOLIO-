@@ -1,5 +1,5 @@
 "use server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getDb } from "@/server/db";
@@ -59,6 +59,7 @@ export async function changePublication(
   } catch (error) {
     return { error: actionError(error) };
   }
+  revalidateTag("public-achievements", { expire: 0 });
   revalidatePath("/", "layout");
   revalidatePath("/admin", "layout");
   redirect(`/admin/achievements/${id}?published=1`);
@@ -70,7 +71,9 @@ export async function changeAchievementFromList(
 ): Promise<SaveResult> {
   const user = await requireStaff();
   const id = String(form.get("id"));
-  const operation = z.enum(["publish", "draft"]).safeParse(form.get("operation"));
+  const operation = z
+    .enum(["publish", "draft"])
+    .safeParse(form.get("operation"));
   if (!operation.success) return { error: "Unknown action." };
   try {
     await publishAchievementRecord(getDb(), user.id, {
@@ -81,6 +84,7 @@ export async function changeAchievementFromList(
   } catch (error) {
     return { error: actionError(error) };
   }
+  revalidateTag("public-achievements", { expire: 0 });
   revalidatePath("/", "layout");
   revalidatePath("/admin/achievements");
   revalidatePath("/admin", "layout");

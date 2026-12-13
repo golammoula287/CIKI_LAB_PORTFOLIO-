@@ -55,6 +55,7 @@ export default async function Detail({
       <ContentView
         kind={kind}
         data={entry.data}
+        optimizedImages
         timezone={settings.timezone}
         recordId={kind === "POSITION" ? entry.id : undefined}
         applicationDepartments={departments.entries.map((department) => ({

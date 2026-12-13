@@ -1,6 +1,6 @@
 "use server";
 import { z } from "zod";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { requireStaff } from "@/server/auth";
 import { getDb } from "@/server/db";
 import { saveSettings } from "@/server/services/settings-core";
@@ -30,6 +30,7 @@ export async function saveSettingsAction(
           : actionError(error),
     };
   }
+  revalidateTag("site-settings", { expire: 0 });
   revalidatePath("/", "layout");
   revalidatePath("/admin", "layout");
   return { error: "", success: "Settings published." };

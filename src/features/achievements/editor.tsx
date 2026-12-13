@@ -47,7 +47,9 @@ export function AchievementListActions({
   useActionToast(state);
   return (
     <div className="people-row-actions">
-      <Link className="button secondary" href={`/admin/achievements/${id}`}>Edit</Link>
+      <Link className="button secondary" href={`/admin/achievements/${id}`}>
+        Edit
+      </Link>
       {(["draft", "publish"] as const).map((operation) => (
         <form action={action} key={operation}>
           <input name="id" type="hidden" value={id} />
@@ -56,9 +58,18 @@ export function AchievementListActions({
             className={`button ${operation === "publish" ? "primary" : "secondary"}`}
             name="operation"
             value={operation}
-            disabled={pending || !canManage || archived || (operation === "draft" ? !hasPublished : published)}
+            disabled={
+              pending ||
+              !canManage ||
+              archived ||
+              (operation === "draft" ? !hasPublished : published)
+            }
           >
-            {pending ? "Saving…" : operation === "draft" ? "Make draft" : "Publish"}
+            {pending
+              ? "Saving…"
+              : operation === "draft"
+                ? "Make draft"
+                : "Publish"}
           </button>
         </form>
       ))}

@@ -4,6 +4,7 @@ import { requireStaff } from "@/server/auth";
 import { getDb } from "@/server/db";
 import { ApplicationStatus } from "@/features/recruitment/application-status";
 import { CreatePeopleDraft } from "@/features/recruitment/create-person-draft";
+import { EmailApplicant } from "@/features/recruitment/email-applicant";
 
 export default async function ApplicationDetail({
   params,
@@ -93,6 +94,16 @@ export default async function ApplicationDetail({
             <br />
             {item.education}
           </p>
+          <p>
+            <strong>Qualifications</strong>
+            <br />
+            {item.qualification}
+          </p>
+          <p>
+            <strong>Skills</strong>
+            <br />
+            {item.skills}
+          </p>
           {item.profileSummary && (
             <p>
               <strong>Candidate summary</strong>
@@ -146,7 +157,7 @@ export default async function ApplicationDetail({
             </p>
           )}
           <p>
-            <strong>Experience and skills</strong>
+            <strong>Experience</strong>
           </p>
           <p className="preserve-lines">{item.experience}</p>
           {item.linkedinUrl && (
@@ -196,12 +207,20 @@ export default async function ApplicationDetail({
           <hr />
           <h2>People profile</h2>
           <p>
-            Create an unpublished People profile using the applicant’s name,
-            contact, education, and experience.
+            Create an unpublished People draft with the submitted portrait,
+            biography, contact details, education, qualifications, skills, and
+            experience.
           </p>
           <CreatePeopleDraft
             applicationId={item.id}
             personDraftId={item.personDraftId}
+          />
+          <hr />
+          <EmailApplicant
+            id={item.id}
+            applicantName={item.applicantName}
+            applicantEmail={item.email}
+            positionTitle={item.positionTitle}
           />
         </aside>
       </div>

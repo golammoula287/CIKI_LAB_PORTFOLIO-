@@ -63,7 +63,9 @@ export default async function Home() {
               <BannerGallery
                 photos={bannerPhotos}
                 fallbackTitle={home?.data.title || pageDefaults.home.title}
-                description={home?.data.summary || pageDefaults.home.description}
+                description={
+                  home?.data.summary || pageDefaults.home.description
+                }
                 institution={centreName}
               />
             </div>
@@ -74,7 +76,7 @@ export default async function Home() {
             <strong>{members.total}</strong>
             <span>Community members</span>
           </Link>
-          <Link href="/research" className="home-impact-item">
+          <Link href="/research/departments" className="home-impact-item">
             <strong>{research.total}</strong>
             <span>Research areas</span>
           </Link>
@@ -104,7 +106,11 @@ export default async function Home() {
           home.data.body.trim() ||
           home.data.sections.length > 0) && (
           <section className="container ciki-content">
-            <ContentView kind="PAGE" data={{ ...home.data, summary: "" }} />
+            <ContentView
+              kind="PAGE"
+              data={{ ...home.data, summary: "" }}
+              optimizedImages
+            />
           </section>
         )}
       <section
@@ -140,7 +146,7 @@ export default async function Home() {
             </Link>
           ))}
         </div>
-        <Link href="/research" className="editorial-link">
+        <Link href="/research/departments" className="editorial-link">
           All research departments <ArrowRight size={16} aria-hidden="true" />
         </Link>
       </section>
@@ -221,28 +227,13 @@ export default async function Home() {
         </div>
       </section>
       <section
-        id="opportunities"
-        className="container ciki-invitation"
-        tabIndex={-1}
+        className="ciki-photo-gallery"
+        aria-labelledby="photo-gallery-title"
       >
-        <span className="section-label">YOUR NEXT CHAPTER</span>
-        <h2>
-          Bring a question.
-          <br />
-          <em>Find your community.</em>
-        </h2>
-        <p>
-          Explore membership, research opportunities, and how to get involved.
-        </p>
-        <Link href="/recruitment" className="button primary">
-          Explore opportunities <ArrowUpRight size={17} aria-hidden="true" />
-        </Link>
-      </section>
-      <section className="ciki-photo-gallery" aria-labelledby="photo-gallery-title">
         <div className="container">
           <div className="editorial-heading">
             <div>
-              <span className="section-label">05 / PHOTO GALLERY</span>
+              <span className="section-label">04 / PHOTO GALLERY</span>
               <h2 id="photo-gallery-title">A closer look at our community.</h2>
             </div>
             <Link href="/gallery" className="editorial-link">
@@ -251,8 +242,9 @@ export default async function Home() {
           </div>
           {galleryAlbums.length ? (
             <div className="home-gallery-grid">
-              {galleryAlbums.slice(0, 3).map((album) => {
-                const coverId = album.data.coverId || album.data.photos[0]?.assetId;
+              {galleryAlbums.slice(0, 5).map((album) => {
+                const coverId =
+                  album.data.coverId || album.data.photos[0]?.assetId;
                 if (!coverId) return null;
                 return (
                   <Link
@@ -264,6 +256,8 @@ export default async function Home() {
                       id={coverId}
                       alt={album.data.title}
                       className="home-gallery-image"
+                      optimized
+                      sizes="(max-width: 580px) 100vw, (max-width: 1000px) 50vw, 33vw"
                     />
                     <span className="home-gallery-card-copy">
                       <strong>{album.data.title}</strong>
@@ -280,6 +274,24 @@ export default async function Home() {
             </p>
           )}
         </div>
+      </section>
+      <section
+        id="opportunities"
+        className="container ciki-invitation"
+        tabIndex={-1}
+      >
+        <span className="section-label">YOUR NEXT CHAPTER</span>
+        <h2>
+          Bring a question.
+          <br />
+          <em>Find your community.</em>
+        </h2>
+        <p>
+          Explore membership, research opportunities, and how to get involved.
+        </p>
+        <Link href="/recruitment" className="button primary">
+          Explore opportunities <ArrowUpRight size={17} aria-hidden="true" />
+        </Link>
       </section>
     </div>
   );

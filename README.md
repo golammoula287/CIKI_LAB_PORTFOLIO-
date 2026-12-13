@@ -48,7 +48,7 @@ The public website, admin dashboard, authentication, and API run in **one Next.j
 | Administrator | Publish content, manage settings and categories, and review activity |
 | Owner         | Administrator capabilities plus staff access and role management     |
 
-Staff access is invitation-based. There is no public registration or default admin password. Invitations and recovery links are shared manually; the app does not send email automatically.
+Staff access is invitation-based. There is no public registration or default admin password. Invitations and recovery links are shared manually. With SMTP configured, recruitment sends applicants a receipt, alerts the recruitment inbox, and lets administrators email a candidate from the application record.
 
 ## Technology
 
@@ -88,6 +88,8 @@ CLOUDINARY_API_KEY="your-api-key"
 CLOUDINARY_API_SECRET="your-api-secret"
 ```
 
+To enable recruitment email, set `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`, and `SMTP_RECRUITMENT_TO` in the server environment. Port 465 uses implicit TLS (`SMTP_SECURE="true"`); port 587 uses STARTTLS (`SMTP_SECURE="false"`). The sender must be permitted by your SMTP provider. If SMTP is not configured or a message fails, the application is still saved and the applicant sees a delivery notice. Administrators can retry by emailing the applicant from the application detail page.
+
 Keep the TLS parameters supplied by Neon. Generate an authentication secret locally with:
 
 ```sh
@@ -125,7 +127,7 @@ Remove those temporary variables afterward. Sign in at `/login` and open `/admin
 
 The Vercel build validates configuration, generates Prisma Client, and builds the app. Database migrations, seeding, and owner creation run separately; they are not executed on every deployment. Reusing your existing Neon database and Cloudinary environment preserves content, staff accounts, and images.
 
-For your own domain, add it in Vercel’s domain settings, apply the DNS records Vercel supplies, update both application URL variables, and redeploy. Keep local `.env` URLs set to localhost.
+For `cikilab.org`, verify the domain and DNS in Vercel, set Production `BETTER_AUTH_URL` and `NEXT_PUBLIC_APP_URL` to `https://cikilab.org`, and redeploy. Keep local `.env` URLs set to localhost.
 
 See the [deployment guide](docs/VERCEL.md) for migration steps, preview environments, image limits, and custom-domain setup.
 

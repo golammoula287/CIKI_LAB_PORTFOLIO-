@@ -1,14 +1,12 @@
 import Link from "next/link";
 import { requireStaff } from "@/server/auth";
 import { getDb } from "@/server/db";
-import {
-  UploadImage,
-  DeleteImage,
-} from "@/features/media/controls";
+import { UploadImage, DeleteImage } from "@/features/media/controls";
 import { MediaSectionNav } from "@/features/media/media-section-nav";
 import { MediaImage } from "@/components/media-image";
 import { getPublicContent } from "@/server/services/content";
 import { AdminToastTrigger } from "@/components/admin-toaster";
+import { parseContent } from "@/features/content/schema";
 import { Pagination } from "@/components/pagination";
 import {
   pageNumber,
@@ -30,7 +28,7 @@ export default async function MediaUploadPage({
   const where = q
     ? { name: { contains: q, mode: "insensitive" as const } }
     : {};
-  const [items, total, home] = await Promise.all([
+  const [items, total, home, albums] = await Promise.all([
     getDb().mediaAsset.findMany({
       where,
       include: { _count: { select: { references: true, logoFor: true } } },
@@ -40,6 +38,12 @@ export default async function MediaUploadPage({
     }),
     getDb().mediaAsset.count({ where }),
     getPublicContent("PAGE", "home"),
+    getDb().contentRecord.findMany({
+      where: { kind: "ALBUM", archivedAt: null },
+      include: { revisions: { orderBy: { version: "desc" }, take: 1 } },
+      orderBy: { updatedAt: "desc" },
+      take: 6,
+    }),
   ]);
   const bannerIds = new Set([
     ...(home?.data.coverId ? [home.data.coverId] : []),
@@ -73,18 +77,79 @@ export default async function MediaUploadPage({
         </div>
         <UploadImage />
       </section>
-      <section className="media-gallery-upload-entry">
-        <div>
-          <span className="section-label">PHOTO GALLERY</span>
-          <h2>Upload photos to an album</h2>
-          <p>
-            Open an album to add several gallery photos at once, arrange them,
-            and save the album draft.
-          </p>
+      <section className="media-gallery-manager">
+        <div className="media-gallery-upload-entry">
+          <div>
+            <span className="section-label">PHOTO GALLERY</span>
+            <h2>Create and manage photo galleries</h2>
+            <p>
+              Create an album, upload multiple photos, arrange their order, add
+              captions, and publish when it is ready.
+            </p>
+          </div>
+          <div className="media-gallery-actions">
+            <Link className="button primary" href="/admin/gallery/new">
+              Create photo gallery
+            </Link>
+            <Link className="button secondary" href="/admin/gallery">
+              Manage all galleries
+            </Link>
+          </div>
         </div>
-        <Link className="button secondary" href="/admin/gallery">
-          Manage photo albums
-        </Link>
+        {albums.length > 0 ? (
+          <div className="media-gallery-list">
+            {albums.map((album) => {
+              const revision = album.revisions[0];
+              const data = revision
+                ? parseContent("ALBUM", revision.payload)
+                : null;
+              const coverId = data?.coverId || data?.photos[0]?.assetId;
+              const isPublished = Boolean(
+                album.publishedRevisionId &&
+                album.publishedRevisionId === revision?.id,
+              );
+              return (
+                <article className="media-gallery-card" key={album.id}>
+                  {coverId ? (
+                    <MediaImage
+                      id={coverId}
+                      alt={data?.title || "Gallery cover"}
+                      className="media-gallery-card-image"
+                    />
+                  ) : (
+                    <div className="media-gallery-card-image is-empty">
+                      No cover photo
+                    </div>
+                  )}
+                  <div className="media-gallery-card-copy">
+                    <div>
+                      <h3>{data?.title || album.slug}</h3>
+                      <p>
+                        {data?.photos.length || 0} photos
+                        <span aria-hidden="true"> · </span>
+                        {isPublished
+                          ? "Published"
+                          : album.publishedRevisionId
+                            ? "Draft changes"
+                            : "Draft"}
+                      </p>
+                    </div>
+                    <Link
+                      className="button secondary"
+                      href={`/admin/gallery/${album.id}`}
+                    >
+                      Edit gallery
+                    </Link>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        ) : (
+          <p className="media-gallery-empty">
+            No galleries yet. Create one to upload and arrange your photos.
+          </p>
+        )}
       </section>
       <div className="media-library-overview">
         <div>

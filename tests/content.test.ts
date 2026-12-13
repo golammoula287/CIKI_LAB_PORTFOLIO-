@@ -74,12 +74,20 @@ test("request size is bounded independently of headers", async () => {
 test("page banner preserves multiple image selections and their media references", () => {
   const photos = [1, 2, 3].map((index) => ({
     assetId: `image-${index}`,
+    mobileAssetId: index === 1 ? "mobile-image-1" : "",
+    link: "",
     alt: `Research photograph ${index}`,
+    title: `Research ${index}`,
     caption: "",
   }));
   const page = parseContent("PAGE", { title: "Home", photos });
   assert.deepEqual(page.photos, photos);
-  assert.deepEqual(mediaIds(page), ["image-1", "image-2", "image-3"]);
+  assert.deepEqual(mediaIds(page), [
+    "image-1",
+    "mobile-image-1",
+    "image-2",
+    "image-3",
+  ]);
   assert.equal(
     parseContent("PERSON", { title: "Researcher", photos }).photos.length,
     0,

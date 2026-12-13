@@ -105,7 +105,7 @@ export function Footer({
         </div>
         <div>
           <h3>Explore</h3>
-          <Link href="/research">Research departments</Link>
+          <Link href="/research/departments">Research departments</Link>
           <Link href="/achievements">Achievements</Link>
           <Link href="/gallery">Photo gallery</Link>
         </div>

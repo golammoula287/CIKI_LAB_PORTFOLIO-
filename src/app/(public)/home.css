@@ -1203,7 +1203,10 @@
   border: 1px solid var(--line);
   border-radius: 10px;
   background: #fff;
-  transition: border-color 180ms, transform 180ms, box-shadow 180ms;
+  transition:
+    border-color 180ms,
+    transform 180ms,
+    box-shadow 180ms;
 }
 .home-gallery-card:hover {
   transform: translateY(-2px);

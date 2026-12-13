@@ -47,7 +47,7 @@ export const pageDefaults: Record<
   research: {
     title: "Different perspectives. Shared curiosity.",
     eyebrow: "OUR RESEARCH",
-    description: "Explore the research departments at the lab.",
+    description: "Explore recent work and the research departments at the lab.",
   },
   achievements: {
     title: "Knowledge worth sharing.",

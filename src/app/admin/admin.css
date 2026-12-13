@@ -166,7 +166,9 @@
   color: var(--muted);
   font-size: 13px;
   font-weight: 600;
-  transition: background-color 160ms, color 160ms;
+  transition:
+    background-color 160ms,
+    color 160ms;
 }
 .media-section-nav a:hover,
 .media-section-nav a[aria-current="page"] {
@@ -212,6 +214,79 @@
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.1em;
+}
+.media-gallery-manager {
+  margin-top: 24px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+.media-gallery-manager .media-gallery-upload-entry {
+  margin-top: 0;
+  border: 0;
+  border-radius: 0;
+}
+.media-gallery-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.media-gallery-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  padding: 0 20px 20px;
+}
+.media-gallery-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+}
+.media-gallery-card-image {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  place-items: center;
+  object-fit: cover;
+  background: #f0f3f1;
+  color: var(--muted);
+  font-size: 12px;
+}
+.media-gallery-card-copy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+}
+.media-gallery-card-copy h3 {
+  overflow: hidden;
+  margin: 0 0 4px;
+  color: var(--ink);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.media-gallery-card-copy p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+.media-gallery-card-copy .button {
+  flex: 0 0 auto;
+  padding: 7px 9px;
+  font-size: 11px;
+}
+.media-gallery-empty {
+  margin: 0 20px 20px;
+  padding: 18px;
+  border: 1px dashed var(--line);
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 13px;
 }
 .media-library-overview > div {
   display: flex;
@@ -488,6 +563,9 @@
   .media-destination-links {
     grid-template-columns: 1fr;
   }
+  .media-gallery-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .admin-shell .media-library-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -529,6 +607,20 @@
   .media-gallery-upload-entry {
     align-items: stretch;
     flex-direction: column;
+  }
+  .media-gallery-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .media-gallery-list {
+    grid-template-columns: 1fr;
+    padding-inline: 12px;
+  }
+  .media-gallery-empty {
+    margin-inline: 12px;
+  }
+  .media-gallery-card-copy {
+    align-items: flex-start;
   }
   .admin-shell .media-library-grid {
     grid-template-columns: 1fr 1fr;
@@ -649,6 +741,73 @@
   border-color: var(--brand-teal);
   background: #eaf2ee;
   color: var(--brand-teal);
+}
+.home-banner-file-modal-backdrop {
+  position: fixed;
+  z-index: 1200;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(11 28 25 / 62%);
+}
+.home-banner-file-modal {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  width: min(100%, 440px);
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 24px 80px rgb(0 0 0 / 24%);
+}
+.home-banner-file-modal-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+.home-banner-file-modal-heading h3 {
+  margin: 0 0 4px;
+  font-size: 17px;
+}
+.home-banner-file-modal-heading p {
+  margin: 0;
+}
+.home-banner-local-preview-wrap {
+  display: grid;
+  width: 100%;
+  min-height: 300px;
+  place-items: center;
+  border-radius: 9px;
+  background: #f1f4f2;
+}
+.home-banner-local-preview {
+  display: block;
+  width: 200px;
+  height: 300px;
+  object-fit: contain;
+}
+.home-banner-file-name {
+  overflow: hidden;
+  width: 100%;
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.home-banner-file-modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 9px;
+}
+.admin-shell .home-banner-choose-image {
+  justify-self: start;
 }
 .admin-shell .home-banner-slots {
   display: grid;

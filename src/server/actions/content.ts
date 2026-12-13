@@ -1,5 +1,5 @@
 "use server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getDb } from "@/server/db";
@@ -85,6 +85,8 @@ export async function publishContentAction(
   } catch (error) {
     return { error: actionError(error) };
   }
+  revalidateTag("public-content", { expire: 0 });
+  revalidateTag("public-achievements", { expire: 0 });
   revalidatePath("/", "layout");
   revalidatePath("/admin", "layout");
   redirect(`/admin/${section}/${id}?updated=1`);
@@ -108,6 +110,8 @@ export async function changeContentFromList(
   } catch (error) {
     return { error: actionError(error) };
   }
+  revalidateTag("public-content", { expire: 0 });
+  revalidateTag("public-achievements", { expire: 0 });
   revalidatePath("/", "layout");
   revalidatePath(`/admin/${section}`);
   revalidatePath("/admin", "layout");
@@ -134,6 +138,8 @@ export async function publishPersonFromList(
   } catch (error) {
     return { error: actionError(error) };
   }
+  revalidateTag("public-content", { expire: 0 });
+  revalidateTag("public-achievements", { expire: 0 });
   revalidatePath("/", "layout");
   revalidatePath("/admin/people");
   revalidatePath("/admin", "layout");

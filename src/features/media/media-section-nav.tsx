@@ -8,19 +8,31 @@ const sections = [
   { href: "/admin/media/home-banner", label: "Home banner" },
 ];
 
-export function MediaSectionNav({ canManageBanner }: { canManageBanner: boolean }) {
+export function MediaSectionNav({
+  canManageBanner,
+}: {
+  canManageBanner: boolean;
+}) {
   const pathname = usePathname();
   return (
     <nav className="media-section-nav" aria-label="Media library sections">
       {sections
-        .filter((section) => canManageBanner || section.href !== "/admin/media/home-banner")
+        .filter(
+          (section) =>
+            canManageBanner || section.href !== "/admin/media/home-banner",
+        )
         .map((section) => {
           const active =
             section.href === "/admin/media"
               ? pathname === section.href
-              : pathname === section.href || pathname.startsWith(`${section.href}/`);
+              : pathname === section.href ||
+                pathname.startsWith(`${section.href}/`);
           return (
-            <Link key={section.href} href={section.href} aria-current={active ? "page" : undefined}>
+            <Link
+              key={section.href}
+              href={section.href}
+              aria-current={active ? "page" : undefined}
+            >
               {section.label}
             </Link>
           );
