@@ -37,6 +37,10 @@ export default async function AdminLayout({
             { href: "/admin/media", label: "Media library" },
             ...(user.role !== "EDITOR"
               ? [
+                  {
+                    href: "/admin/contact-messages",
+                    label: "Contact messages",
+                  },
                   { href: "/admin/categories", label: "Membership categories" },
                   { href: "/admin/settings", label: "Site settings" },
                 ]

@@ -458,6 +458,15 @@ footer {
   font-size: 13px;
   margin: 0;
 }
+.contact-layout {
+  align-items: start;
+}
+.contact-details {
+  display: grid;
+  gap: 22px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .empty-state {
   border: 1px dashed var(--line);
   background: var(--accent-surface);

@@ -234,6 +234,17 @@ model RecruitmentApplication {
   @@index([email, createdAt])
 }
 
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  message   String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt, id])
+}
+
 model ContentLink {
   revisionId String
   revision   ContentRevision @relation(fields: [revisionId], references: [id], onDelete: Cascade)

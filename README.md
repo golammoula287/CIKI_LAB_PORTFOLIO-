@@ -90,6 +90,8 @@ CLOUDINARY_API_SECRET="your-api-secret"
 
 To enable recruitment email, set `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`, and `SMTP_RECRUITMENT_TO` in the server environment. Port 465 uses implicit TLS (`SMTP_SECURE="true"`); port 587 uses STARTTLS (`SMTP_SECURE="false"`). The sender must be permitted by your SMTP provider. If SMTP is not configured or a message fails, the application is still saved and the applicant sees a delivery notice. Administrators can retry by emailing the applicant from the application detail page.
 
+Contact form submissions appear under **Admin → Contact messages** for owners and administrators. The form saves inquiries before attempting email delivery. Notifications use the same SMTP settings and go to the lab email address in Admin → Settings unless `SMTP_CONTACT_TO` points to a different inbox.
+
 Keep the TLS parameters supplied by Neon. Generate an authentication secret locally with:
 
 ```sh

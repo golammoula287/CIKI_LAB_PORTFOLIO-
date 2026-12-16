@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export type BannerPhoto = {
   id: string;
@@ -25,17 +25,43 @@ export function BannerGallery({
 }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
-  const activePhoto = photos[activeIndex] ?? photos[0];
+  const loadedIds = useRef(new Set<string>());
+  const pendingIndex = useRef<number | null>(null);
+  const visibleIndex = photos[activeIndex] ? activeIndex : 0;
+  const activePhoto = photos[visibleIndex];
+
+  function selectSlide(index: number) {
+    const photo = photos[index];
+    if (!photo || index === visibleIndex) return;
+    if (loadedIds.current.has(photo.id)) {
+      pendingIndex.current = null;
+      setActiveIndex(index);
+    } else {
+      pendingIndex.current = index;
+    }
+  }
+
+  function markLoaded(index: number, id: string) {
+    loadedIds.current.add(id);
+    if (pendingIndex.current === index) {
+      pendingIndex.current = null;
+      setActiveIndex(index);
+    }
+  }
 
   useEffect(() => {
     if (photos.length < 2 || paused) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const timer = window.setInterval(() => {
-      setActiveIndex((index) => (index + 1) % photos.length);
+      if (pendingIndex.current !== null) return;
+      const next = (visibleIndex + 1) % photos.length;
+      const photo = photos[next];
+      if (loadedIds.current.has(photo.id)) setActiveIndex(next);
+      else pendingIndex.current = next;
     }, 6000);
     return () => window.clearInterval(timer);
-  }, [photos.length, paused]);
+  }, [photos, visibleIndex, paused]);
 
   if (!activePhoto) return null;
   const title = (activePhoto.title || fallbackTitle).split("\n");
@@ -56,22 +82,29 @@ export function BannerGallery({
         role="img"
         aria-label={activePhoto.alt || "Featured research image"}
       >
-        <picture>
-          {activePhoto.mobileId && (
-            <source
-              media="(max-width: 760px)"
-              srcSet={`/api/media/${activePhoto.mobileId}`}
+        {photos.map((photo, index) => (
+          <picture
+            className={`banner-photo${index === visibleIndex ? " is-active" : ""}`}
+            key={photo.id}
+          >
+            {photo.mobileId && (
+              <source
+                media="(max-width: 760px)"
+                srcSet={`/api/media/${photo.mobileId}`}
+              />
+            )}
+            <Image
+              src={`/api/media/${photo.id}`}
+              alt=""
+              fill
+              sizes="100vw"
+              unoptimized
+              loading="eager"
+              fetchPriority={index === 0 ? "high" : "low"}
+              onLoad={() => markLoaded(index, photo.id)}
             />
-          )}
-          <Image
-            key={activePhoto.id}
-            src={`/api/media/${activePhoto.id}`}
-            alt={activePhoto.alt}
-            fill
-            sizes="100vw"
-            preload
-          />
-        </picture>
+          </picture>
+        ))}
       </div>
       <div className="intro-copy-layer">
         <div className="container intro-layout">
@@ -116,8 +149,8 @@ export function BannerGallery({
               type="button"
               className="banner-slide-control"
               aria-label={`Show image ${index + 1}: ${photo.alt}`}
-              aria-pressed={index === activeIndex}
-              onClick={() => setActiveIndex(index)}
+              aria-pressed={index === visibleIndex}
+              onClick={() => selectSlide(index)}
             />
           ))}
         </div>

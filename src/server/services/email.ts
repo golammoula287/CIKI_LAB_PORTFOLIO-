@@ -29,6 +29,7 @@ function getEmailEnvironment(): EmailEnvironment | null {
 
 export async function sendEmail(message: {
   to: string;
+  replyTo?: string;
   subject: string;
   text: string;
 }) {
@@ -47,6 +48,7 @@ export async function sendEmail(message: {
   await transporter.sendMail({
     from: config.from,
     to: message.to,
+    replyTo: message.replyTo,
     subject: message.subject,
     text: message.text,
   });

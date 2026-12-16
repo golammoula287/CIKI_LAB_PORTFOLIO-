@@ -912,21 +912,16 @@
   position: absolute;
   inset: 0;
   display: block;
+  opacity: 0;
+  transition: opacity 650ms ease-in-out;
+  will-change: opacity;
+}
+.ciki-home .intro-background .banner-photo-stage picture.is-active {
+  opacity: 1;
 }
 .ciki-home .intro-background .banner-photo-stage img {
   border-radius: inherit;
   object-fit: cover;
-  animation: banner-image-arrive 700ms ease both;
-}
-@keyframes banner-image-arrive {
-  from {
-    opacity: 0.55;
-    transform: scale(1.025);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
 }
 .ciki-home .intro-background .banner-slide-controls {
   position: absolute;
@@ -1283,6 +1278,9 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .ciki-home .intro-background .banner-photo-stage picture {
+    transition: none;
+  }
   .ciki-home .intro-background .banner-photo-stage img {
     animation: none;
   }

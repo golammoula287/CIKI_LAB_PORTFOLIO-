@@ -146,6 +146,9 @@ export default async function Dashboard() {
       <section className="panel">
         <h2>Manage content</h2>
         <div className="filter-tabs">
+          {user.role !== "EDITOR" && (
+            <Link href="/admin/contact-messages">Contact messages</Link>
+          )}
           {Object.entries(modules).map(([key, m]) => (
             <Link href={`/admin/${key}`} key={key}>
               {m.label}

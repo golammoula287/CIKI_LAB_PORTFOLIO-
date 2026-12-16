@@ -64,6 +64,18 @@
 .admin-shell .admin-heading > .button {
   flex-shrink: 0;
 }
+.contact-inbox summary {
+  cursor: pointer;
+}
+.contact-inbox summary span {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.contact-inbox .preserve-lines {
+  margin-block: 16px;
+}
 .admin-list-actions {
   display: flex;
   flex-wrap: wrap;

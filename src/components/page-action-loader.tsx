@@ -40,6 +40,7 @@ function LoaderMonitor() {
     const onSubmit = (event: SubmitEvent) => {
       const form = event.target;
       if (!(form instanceof HTMLFormElement)) return;
+      if (form.hasAttribute("data-skip-page-loader")) return;
       if (form.method.toLowerCase() === "get" || form.hasAttribute("action"))
         show();
     };

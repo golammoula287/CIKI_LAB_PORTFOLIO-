@@ -3,6 +3,7 @@ import Link from "next/link";
 import { PageHeading, EmptyState } from "@/components/page-heading";
 import { ContentView } from "@/components/content-view";
 import { PeopleFilters } from "@/features/content/people-filters";
+import { ContactForm } from "@/features/contact/contact-form";
 import { MediaImage } from "@/components/media-image";
 import { Pagination } from "@/components/pagination";
 import {
@@ -259,37 +260,40 @@ export default async function ContentPage({
     );
   } else if (section === "contact")
     extra = (
-      <div className="content-blocks">
-        <section className="content-block">
-          <h2>Office</h2>
-          <p className="preserve-lines">
-            {settings.office || "Office details will be published here."}
-          </p>
-        </section>
-        <section className="content-block">
-          <h2>Contact details</h2>
-          {settings.phone ? (
-            <p>
-              <a href={`tel:${settings.phone.replace(/[^+\d]/g, "")}`}>
-                {settings.phone}
-              </a>
+      <div className="content-blocks contact-layout">
+        <ContactForm />
+        <div className="contact-details">
+          <section className="content-block">
+            <h2>Office</h2>
+            <p className="preserve-lines">
+              {settings.office || "Office details will be published here."}
             </p>
-          ) : (
-            <p>Phone details will be published here.</p>
-          )}
-          {settings.email && (
-            <p>
-              <a href={`mailto:${settings.email}`}>{settings.email}</a>
-            </p>
-          )}
-          {settings.socialLinks.map((link) => (
-            <p key={link.url}>
-              <a href={link.url} target="_blank" rel="noopener noreferrer">
-                {link.label} ↗
-              </a>
-            </p>
-          ))}
-        </section>
+          </section>
+          <section className="content-block">
+            <h2>Contact details</h2>
+            {settings.phone ? (
+              <p>
+                <a href={`tel:${settings.phone.replace(/[^+\d]/g, "")}`}>
+                  {settings.phone}
+                </a>
+              </p>
+            ) : (
+              <p>Phone details will be published here.</p>
+            )}
+            {settings.email && (
+              <p>
+                <a href={`mailto:${settings.email}`}>{settings.email}</a>
+              </p>
+            )}
+            {settings.socialLinks.map((link) => (
+              <p key={link.url}>
+                <a href={link.url} target="_blank" rel="noopener noreferrer">
+                  {link.label} ↗
+                </a>
+              </p>
+            ))}
+          </section>
+        </div>
       </div>
     );
   return (
