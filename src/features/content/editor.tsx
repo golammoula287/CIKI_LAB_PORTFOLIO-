@@ -16,6 +16,7 @@ import {
   changeContentFromList,
 } from "@/server/actions/content";
 import { modules, pageKeys, type ModuleKey, type ContentData } from "./schema";
+import { ResearchProfileFields } from "./research-profile-fields";
 export type Choice = { id: string; label: string };
 
 export function ContentListActions({
@@ -633,10 +634,11 @@ export function ContentEditor({
             </label>
             <TextField
               name="website"
-              label="Public profile / website"
+              label="Personal website (optional)"
               value={initial.website}
               type="url"
             />
+            <ResearchProfileFields initial={initial.researchProfiles} />
           </>
         )}
         {isHome && (

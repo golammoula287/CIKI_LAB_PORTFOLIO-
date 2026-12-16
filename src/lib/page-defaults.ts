@@ -1,58 +1,66 @@
-export const pageDefaults: Record<
-  string,
-  { title: string; eyebrow: string; description: string }
-> = {
+type PageDefaults = {
+  title: string;
+  description: string;
+  legacyTitle?: string;
+};
+
+export const pageDefaults: Record<string, PageDefaults> = {
   home: {
     title: "Curiosity drives us.\nDiscovery connects us.",
-    eyebrow: "A SPACE FOR RESEARCH & DISCOVERY",
     description:
       "Exploring the possibilities of intelligent computing—from understanding data to building a more sustainable future.",
   },
   about: {
-    title: "A place for curious minds.",
-    eyebrow: "ABOUT THE LAB",
+    title: "About the lab",
+    legacyTitle: "A place for curious minds.",
     description: "Get to know the lab and the principles behind its research.",
   },
   policies: {
-    title: "Research with responsibility.",
-    eyebrow: "OUR PRINCIPLES",
+    title: "Lab policies",
+    legacyTitle: "Research with responsibility.",
     description: "Research ethics and laboratory policies.",
   },
   members: {
-    title: "The people behind the questions.",
-    eyebrow: "OUR COMMUNITY",
+    title: "People",
+    legacyTitle: "The people behind the questions.",
     description: "Meet the lab’s research community.",
   },
   "advisory-panel": {
-    title: "Perspective that guides discovery.",
-    eyebrow: "ADVISORY PANEL",
+    title: "Advisory panel",
+    legacyTitle: "Perspective that guides discovery.",
     description: "Meet the advisors supporting the lab’s research direction.",
   },
   recruitment: {
-    title: "Bring your curiosity.",
-    eyebrow: "JOIN THE LAB",
+    title: "Recruitment",
+    legacyTitle: "Bring your curiosity.",
     description:
       "Explore opportunities and find out how to join the research community.",
   },
   gallery: {
-    title: "Life around the lab.",
-    eyebrow: "PHOTO GALLERY",
+    title: "Photo gallery",
+    legacyTitle: "Life around the lab.",
     description: "The lab’s events, activities, and shared moments.",
   },
   contact: {
-    title: "Start a conversation.",
-    eyebrow: "CONTACT US",
+    title: "Get in touch",
+    legacyTitle: "Start a conversation.",
     description: "Get in touch with the lab.",
   },
   research: {
-    title: "Different perspectives. Shared curiosity.",
-    eyebrow: "OUR RESEARCH",
+    title: "Research",
+    legacyTitle: "Different perspectives. Shared curiosity.",
     description: "Explore recent work and the research departments at the lab.",
   },
   achievements: {
-    title: "Knowledge worth sharing.",
-    eyebrow: "RESEARCH OUTPUT",
+    title: "Research achievements",
+    legacyTitle: "Knowledge worth sharing.",
     description:
       "Explore conference papers, journal articles, book chapters, and patents.",
   },
 };
+
+export function pageTitle(defaults: PageDefaults, publishedTitle?: string) {
+  return publishedTitle && publishedTitle !== defaults.legacyTitle
+    ? publishedTitle
+    : defaults.title;
+}

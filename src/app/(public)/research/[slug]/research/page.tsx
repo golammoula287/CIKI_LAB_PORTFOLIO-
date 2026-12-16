@@ -1,19 +1,12 @@
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getPublicContent } from "@/server/services/content";
 import { getPublishedAchievements } from "@/server/services/achievements";
 import { contentMetadata } from "@/server/services/seo";
-import { DepartmentNavigation } from "@/components/department-navigation";
-import { AchievementAuthors } from "@/components/achievement-authors";
+import { ResearchPublicationList } from "@/components/research-publications";
 import { Pagination } from "@/components/pagination";
-import { pageNumber, type SearchParams } from "@/lib/pagination";
-
-function abstractPreview(value: string) {
-  const text = value.replace(/\s+/g, " ").trim();
-  if (text.length <= 280) return text;
-  const end = text.lastIndexOf(" ", 280);
-  return `${text.slice(0, end > 200 ? end : 280).trimEnd()}…`;
-}
+import { PAGE_SIZE, pageNumber, type SearchParams } from "@/lib/pagination";
 
 export async function generateMetadata({
   params,
@@ -25,7 +18,7 @@ export async function generateMetadata({
   return department
     ? contentMetadata(
         `/research/${slug}/research`,
-        `Related research · ${department.data.title}`,
+        `Publications · ${department.data.title}`,
       )
     : {};
 }
@@ -48,74 +41,38 @@ export default async function DepartmentResearch({
   );
 
   return (
-    <>
-      <DepartmentNavigation slug={slug} active="research" />
-      <section
-        className="department-research-page"
-        aria-labelledby="department-research-heading"
-      >
-        <div className="research-section-heading">
-          <div>
-            <span className="eyebrow">PUBLISHED WORK</span>
-            <h2 id="department-research-heading">
-              Related research and achievements
-            </h2>
-          </div>
+    <section
+      className="research-panel department-publications"
+      aria-labelledby="department-research-heading"
+    >
+      <div className="research-panel-heading">
+        <h2 id="department-research-heading">Department publications</h2>
+        <Link className="research-section-link" href={`/research/${slug}`}>
+          Department overview <ArrowRight size={15} aria-hidden="true" />
+        </Link>
+      </div>
+      {research.entries.length ? (
+        <ResearchPublicationList entries={research.entries} />
+      ) : (
+        <div className="research-panel-message">
           <p>
-            Research papers and other published work connected to this
-            department.
+            {research.total
+              ? "No publications on this page."
+              : "No publications are linked to this department yet."}
           </p>
+          <Link className="research-section-link" href="/achievements">
+            All publications <ArrowRight size={15} aria-hidden="true" />
+          </Link>
         </div>
-        {research.entries.length ? (
-          <div className="research-entries">
-            {research.entries.map((item) => {
-              const paper = item.publishedRevision!;
-              return (
-                <article className="research-entry" key={item.id}>
-                  <div className="research-entry-meta">
-                    <span>{paper.type.replaceAll("_", " ")}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{paper.year}</span>
-                  </div>
-                  <h3>
-                    <Link href={`/achievements/${item.slug}`}>
-                      {paper.title}
-                    </Link>
-                  </h3>
-                  {paper.abstract && (
-                    <p className="department-paper-abstract">
-                      {abstractPreview(paper.abstract)}
-                    </p>
-                  )}
-                  <AchievementAuthors
-                    authors={paper.authors}
-                    entries={paper.authorEntries}
-                  />
-                  <Link
-                    className="research-entry-read"
-                    href={`/achievements/${item.slug}`}
-                  >
-                    Read research <span aria-hidden="true">↗</span>
-                  </Link>
-                </article>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="research-empty">
-            <p>
-              Published research linked to this department will appear here.
-            </p>
-            <Link href="/achievements">Browse all achievements ↗</Link>
-          </div>
-        )}
+      )}
+      {(page > 1 || research.total > PAGE_SIZE) && (
         <Pagination
           path={`/research/${slug}/research`}
           params={query}
           page={page}
           total={research.total}
         />
-      </section>
-    </>
+      )}
+    </section>
   );
 }

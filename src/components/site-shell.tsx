@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { PublicNavigation } from "./public-navigation";
+import { FooterSocialLinks } from "./footer-social-links";
 import {
   centreNameLines,
   defaultSettings,
@@ -96,39 +97,62 @@ export function Footer({
 }: {
   settings?: SettingsData;
 }) {
+  const phone = settings.phone;
+  const phoneHref = phone.replace(/[^+\d]/g, "");
   return (
-    <footer>
+    <footer className="site-footer">
       <div className="container footer-grid">
-        <div>
+        <div className="footer-brand">
           <Brand settings={settings} inverse />
-          <p>{settings.description}</p>
         </div>
-        <div>
-          <h3>Explore</h3>
-          <Link href="/research/departments">Research departments</Link>
-          <Link href="/achievements">Achievements</Link>
-          <Link href="/gallery">Photo gallery</Link>
-        </div>
-        <div>
-          <h3>Our community</h3>
-          <Link href="/members">Members</Link>
-          <Link href="/advisory-panel">Advisory panel</Link>
-          <Link href="/recruitment">Join the lab</Link>
-        </div>
-        <div>
-          <h3>Information</h3>
-          <Link href="/policies">Research ethics & policy</Link>
-          <Link href="/contact">Contact us</Link>
-          <Link href="/admin">
-            Staff dashboard <ArrowUpRight size={12} />
+        <div className="footer-contact">
+          <h2>Contact</h2>
+          {(settings.office || phone || settings.email) && (
+            <address>
+              {settings.office && (
+                <p className="preserve-lines">{settings.office}</p>
+              )}
+              {phone &&
+                (/\d/.test(phoneHref) ? (
+                  <a href={`tel:${phoneHref}`}>{phone}</a>
+                ) : (
+                  <span>{phone}</span>
+                ))}
+              {settings.email && (
+                <a href={`mailto:${settings.email}`}>{settings.email}</a>
+              )}
+            </address>
+          )}
+          <Link className="footer-contact-link" href="/contact">
+            Contact form
           </Link>
+          <FooterSocialLinks links={settings.socialLinks} />
         </div>
+        <nav aria-labelledby="footer-explore-heading">
+          <h2 id="footer-explore-heading">Explore</h2>
+          <div className="footer-links">
+            <Link href="/research/departments">Research departments</Link>
+            <Link href="/achievements">Achievements</Link>
+            <Link href="/gallery">Photo gallery</Link>
+          </div>
+        </nav>
+        <nav aria-labelledby="footer-community-heading">
+          <h2 id="footer-community-heading">Community</h2>
+          <div className="footer-links">
+            <Link href="/members">Members</Link>
+            <Link href="/advisory-panel">Advisory panel</Link>
+            <Link href="/recruitment">Join the lab</Link>
+            <Link href="/policies">Research ethics & policy</Link>
+          </div>
+        </nav>
       </div>
       <div className="container footer-bottom">
         <span>
           © {new Date().getFullYear()} {settings.labName}
         </span>
-        <span>{settings.tagline}</span>
+        <Link href="/admin">
+          Staff dashboard <ArrowUpRight size={12} aria-hidden="true" />
+        </Link>
       </div>
     </footer>
   );

@@ -1,11 +1,16 @@
 import Link from "next/link";
-import { ResearchIcon } from "@/components/research-icon";
-import { PageHeading, EmptyState } from "@/components/page-heading";
+import { ArrowLeft, Search } from "lucide-react";
+import { ResearchAreaList } from "@/components/research-area-list";
+import { PageHeading } from "@/components/page-heading";
 import { Pagination } from "@/components/pagination";
-import { ResearchNavigation } from "@/components/research-navigation";
 import { publicContent } from "@/server/services/content";
 import { contentMetadata } from "@/server/services/seo";
-import { pageNumber, valueOf, type SearchParams } from "@/lib/pagination";
+import {
+  PAGE_SIZE,
+  pageNumber,
+  valueOf,
+  type SearchParams,
+} from "@/lib/pagination";
 
 export function generateMetadata() {
   return contentMetadata("/research/departments", "Research departments");
@@ -18,57 +23,68 @@ export default async function ResearchDepartments({
 }) {
   const query = await searchParams;
   const page = pageNumber(query.page);
-  const q = valueOf(query.q);
+  const q = valueOf(query.q).trim().slice(0, 200);
   const departments = await publicContent("DEPARTMENT", { page, q });
 
   return (
     <div className="container page-section research-page research-departments-page">
+      <Link className="research-breadcrumb" href="/research">
+        <ArrowLeft size={15} aria-hidden="true" /> Research
+      </Link>
       <PageHeading
-        eyebrow="OUR RESEARCH"
         title="Research departments"
         description="Explore the areas of research at the lab and meet the people behind them."
       />
-      <ResearchNavigation active="departments" />
       <section
-        className="research-directory"
-        aria-label="Research departments directory"
+        className="research-panel research-department-directory"
+        aria-label="Department directory"
       >
-        <form className="filter-form research-filter-form">
-          <label className="field">
-            Search departments
-            <input name="q" defaultValue={q} />
-          </label>
-          <button className="button secondary">Search</button>
-        </form>
-        <div className="department-grid">
-          {departments.entries.map((department) => (
+        <div className="research-directory-toolbar">
+          <span>
+            {departments.total}{" "}
+            {departments.total === 1 ? "department" : "departments"}
+          </span>
+          <form
+            className="research-directory-search"
+            role="search"
+            aria-label="Find a department"
+          >
+            <input
+              aria-label="Search departments"
+              placeholder="Search departments"
+              type="search"
+              name="q"
+              maxLength={200}
+              defaultValue={q}
+            />
+            <button type="submit" aria-label="Search">
+              <Search size={18} aria-hidden="true" />
+            </button>
+          </form>
+          {q && (
             <Link
-              className="department-card research-department-card"
-              href={`/research/${department.slug}`}
-              key={department.id}
+              className="research-section-link"
+              href="/research/departments"
             >
-              <ResearchIcon slug={department.slug} />
-              <span className="research-card-label">Research area</span>
-              <h2>{department.data.title}</h2>
-              <p>{department.data.summary}</p>
-              <span className="research-card-link">
-                Explore department <span aria-hidden="true">↗</span>
-              </span>
+              Clear search
             </Link>
-          ))}
+          )}
         </div>
-        {!departments.entries.length && (
-          <EmptyState
-            title="No departments found"
-            description="Try another search."
+        {departments.entries.length ? (
+          <ResearchAreaList areas={departments.entries} heading="h2" />
+        ) : (
+          <p className="research-panel-message">
+            {q ? "No departments match this search." : "No departments found."}
+          </p>
+        )}
+        {(page > 1 || departments.total > PAGE_SIZE) && (
+          <Pagination
+            path="/research/departments"
+            params={query}
+            page={page}
+            total={departments.total}
           />
         )}
-        <Pagination
-          path="/research/departments"
-          params={query}
-          page={page}
-          total={departments.total}
-        />
       </section>
     </div>
   );

@@ -8,7 +8,9 @@ import {
 import { contentMetadata } from "@/server/services/seo";
 import { ContentView } from "@/components/content-view";
 import { PageHeading } from "@/components/page-heading";
+import { PersonProfile } from "@/features/content/person-profile";
 import { type Kind } from "@/features/content/schema";
+import { getDb } from "@/server/db";
 const kinds: Record<string, Kind> = {
   members: "PERSON",
   recruitment: "POSITION",
@@ -36,22 +38,59 @@ export default async function Detail({
   if (!Object.hasOwn(kinds, section)) notFound();
   const entry = await getPublicContent(kind, slug);
   if (!entry) notFound();
+  if (kind === "PERSON") {
+    const [{ entries: departments }, category] = await Promise.all([
+      entry.data.departmentIds.length
+        ? publicContent("DEPARTMENT", { limit: 1000 })
+        : Promise.resolve({ entries: [] }),
+      entry.data.categoryId
+        ? getDb().membershipCategory.findUnique({
+            where: { id: entry.data.categoryId },
+            select: { label: true },
+          })
+        : null,
+    ]);
+    const advisorOnly = entry.data.advisory && !entry.data.categoryId;
+    return (
+      <div className="container page-section person-page">
+        <Link
+          className="back-link"
+          href={advisorOnly ? "/advisory-panel" : "/members"}
+        >
+          <span aria-hidden="true">←</span>{" "}
+          {advisorOnly ? "Advisory panel" : "All people"}
+        </Link>
+        <PersonProfile
+          data={entry.data}
+          category={category?.label}
+          departments={departments
+            .filter((department) =>
+              entry.data.departmentIds.includes(department.id),
+            )
+            .map((department) => ({
+              id: department.id,
+              slug: department.slug,
+              title: department.data.title,
+            }))}
+          researchHref={`/achievements?person=${entry.id}`}
+        />
+      </div>
+    );
+  }
   const [{ data: settings }, departments] = await Promise.all([
     getSettings(),
-    publicContent("DEPARTMENT", { limit: 1000 }),
+    kind === "POSITION"
+      ? publicContent("DEPARTMENT", { limit: 1000 })
+      : Promise.resolve({ entries: [] }),
   ]);
   return (
     <div
-      className={`container page-section${kind === "PERSON" ? "" : " narrow"}${kind === "POSITION" ? " recruitment-detail" : ""}`}
+      className={`container page-section narrow${kind === "POSITION" ? " recruitment-detail" : ""}`}
     >
       <Link className="back-link" href={`/${section}`}>
-        ← {section}
+        ← {kind === "POSITION" ? "Recruitment" : "Photo gallery"}
       </Link>
-      <PageHeading
-        eyebrow={section.toUpperCase()}
-        title={entry.data.title}
-        description=""
-      />
+      <PageHeading title={entry.data.title} />
       <ContentView
         kind={kind}
         data={entry.data}
@@ -76,14 +115,6 @@ export default async function Detail({
               ))}
           </div>
         </section>
-      )}
-      {kind === "PERSON" && (
-        <Link
-          className="button secondary"
-          href={`/achievements?person=${entry.id}`}
-        >
-          Research by this member →
-        </Link>
       )}
     </div>
   );

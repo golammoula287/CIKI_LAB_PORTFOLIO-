@@ -1,11 +1,12 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPublicContent, publicContent } from "@/server/services/content";
 import { contentMetadata } from "@/server/services/seo";
-import { MediaImage } from "@/components/media-image";
-import { DepartmentNavigation } from "@/components/department-navigation";
+import { getLatestResearch } from "@/server/services/achievements";
+import { PersonCard } from "@/features/content/person-profile";
+import { LatestPublications } from "@/components/research-publications";
 import { Pagination } from "@/components/pagination";
-import { pageNumber, type SearchParams } from "@/lib/pagination";
+import { ContentView } from "@/components/content-view";
+import { PAGE_SIZE, pageNumber, type SearchParams } from "@/lib/pagination";
 
 export async function generateMetadata({
   params,
@@ -31,66 +32,63 @@ export default async function DepartmentResearchers({
   const page = pageNumber(query.page);
   const entry = await getPublicContent("DEPARTMENT", slug);
   if (!entry) notFound();
-  const people = await publicContent("PERSON", { department: entry.id, page });
+  const [people, publications] = await Promise.all([
+    publicContent("PERSON", { department: entry.id, page }),
+    getLatestResearch(entry.id),
+  ]);
 
   return (
     <>
-      <DepartmentNavigation slug={slug} active="researchers" />
-      <section
-        className="department-researchers"
-        aria-labelledby="department-researchers-heading"
-      >
-        <div className="research-section-heading">
-          <div>
-            <span className="eyebrow">THE PEOPLE</span>
+      <div className="research-overview">
+        <section
+          className="research-panel department-researchers"
+          aria-labelledby="department-researchers-heading"
+        >
+          <div className="research-panel-heading">
             <h2 id="department-researchers-heading">Researchers</h2>
           </div>
-          <p>Meet the people connected to this research department.</p>
-        </div>
-        {people.entries.length ? (
-          <div className="department-researcher-grid">
-            {people.entries.map((person) => (
-              <Link
-                className="department-researcher"
-                href={`/members/${person.slug}`}
-                key={person.id}
-              >
-                {person.data.coverId ? (
-                  <MediaImage
-                    id={person.data.coverId}
-                    alt={person.data.title}
-                    optimized
-                    sizes="(max-width: 580px) 40vw, (max-width: 800px) 28vw, 18vw"
-                  />
-                ) : (
-                  <span
-                    className="department-researcher-placeholder"
-                    aria-hidden="true"
-                  >
-                    {person.data.title.slice(0, 1)}
-                  </span>
-                )}
-                <span className="department-researcher-name">
-                  {person.data.title}
-                </span>
-                <span className="department-researcher-link">
-                  View profile ↗
-                </span>
-              </Link>
-            ))}
-          </div>
-        ) : (
-          <p className="department-empty">
-            Researchers linked to this department will appear here.
-          </p>
-        )}
-        <Pagination
-          path={`/research/${slug}`}
-          params={query}
-          page={page}
-          total={people.total}
-        />
-      </section>
+          {people.entries.length ? (
+            <div className="people-directory">
+              {people.entries.map((person) => (
+                <PersonCard
+                  href={`/members/${person.slug}`}
+                  key={person.id}
+                  data={person.data}
+                  heading="h3"
+                />
+              ))}
+            </div>
+          ) : (
+            <p className="research-panel-message">
+              {people.total
+                ? "No researchers on this page."
+                : "No researchers are listed for this department yet."}
+            </p>
+          )}
+          {(page > 1 || people.total > PAGE_SIZE) && (
+            <Pagination
+              path={`/research/${slug}`}
+              params={query}
+              page={page}
+              total={people.total}
+            />
+          )}
+        </section>
+        <LatestPublications entries={publications} departmentSlug={slug} />
+      </div>
+      {(entry.data.body ||
+        entry.data.sections.length > 0 ||
+        entry.data.coverId) && (
+        <section
+          className="research-overview-content"
+          aria-label="About this department"
+        >
+          <ContentView
+            kind="DEPARTMENT"
+            data={{ ...entry.data, summary: "" }}
+          />
+        </section>
+      )}
     </>
   );
 }

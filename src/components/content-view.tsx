@@ -5,6 +5,7 @@ import {
 } from "@/features/content/schema";
 import { MediaImage } from "./media-image";
 import { ApplicationForm } from "@/features/recruitment/application-form";
+import { PersonProfile } from "@/features/content/person-profile";
 export function ContentView({
   kind,
   data,
@@ -22,77 +23,35 @@ export function ContentView({
   applicationDepartments?: { id: string; label: string }[];
   optimizedImages?: boolean;
 }) {
-  const isPerson = kind === "PERSON";
+  if (kind === "PERSON") return <PersonProfile data={data} preview={preview} />;
+  if (
+    kind === "PAGE" &&
+    !preview &&
+    !data.coverId &&
+    !data.summary &&
+    !data.body &&
+    !data.sections.length
+  )
+    return null;
   return (
     <article className="content-view">
       {preview && <h2>{data.title}</h2>}
-      {isPerson ? (
-        <div className="person-profile-intro">
-          <p className="content-intro">{data.summary}</p>
-          {data.coverId && (
-            <MediaImage
-              id={data.coverId}
-              alt={data.title}
-              className="content-image person-profile-image"
-              optimized={optimizedImages}
-              sizes="(max-width: 760px) 100vw, 40vw"
-            />
-          )}
-        </div>
-      ) : (
-        <>
-          {data.coverId && (
-            <MediaImage
-              id={data.coverId}
-              alt={data.title}
-              optimized={optimizedImages}
-              sizes="(max-width: 760px) 100vw, 760px"
-            />
-          )}
-          <p className="content-intro">{data.summary}</p>
-        </>
+      {data.coverId && (
+        <MediaImage
+          id={data.coverId}
+          alt={data.title}
+          optimized={optimizedImages}
+          sizes="(max-width: 760px) 100vw, 760px"
+        />
       )}
-      <div className="prose preserve-lines">{data.body}</div>
+      {data.summary && <p className="content-intro">{data.summary}</p>}
+      {data.body && <div className="prose preserve-lines">{data.body}</div>}
       {data.sections.map((s, i) => (
         <section className="content-block" key={i}>
           <h2>{s.heading}</h2>
           <p className="preserve-lines">{s.body}</p>
         </section>
       ))}
-      {kind === "PERSON" && (
-        <div className="button-row">
-          {data.email && (
-            <a className="text-link" href={`mailto:${data.email}`}>
-              Email →
-            </a>
-          )}
-          {data.phone && (
-            <a className="text-link" href={`tel:${data.phone}`}>
-              Phone →
-            </a>
-          )}
-          {data.orcid && (
-            <a
-              className="text-link"
-              href={`https://orcid.org/${data.orcid}`}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              ORCID iD ↗
-            </a>
-          )}
-          {data.website && (
-            <a
-              className="text-link"
-              href={data.website}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Website / profile ↗
-            </a>
-          )}
-        </div>
-      )}
       {kind === "POSITION" && (
         <>
           <div className="position-facts">

@@ -13,8 +13,7 @@ export default function Login() {
     <main id="main" className="login-page">
       <div className="login-card">
         <Brand />
-        <div className="eyebrow">STAFF WORKSPACE</div>
-        <h1>Welcome back.</h1>
+        <h1>Staff sign in</h1>
         <p>Sign in with your authorized lab account.</p>
         {configured ? (
           <LoginForm />

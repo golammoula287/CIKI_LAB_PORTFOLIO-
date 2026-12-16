@@ -1,18 +1,15 @@
 export function PageHeading({
-  eyebrow,
   title,
   description,
 }: {
-  eyebrow: string;
   title: string;
-  description: string;
+  description?: string;
 }) {
   return (
-    <div className="page-heading">
-      <div className="eyebrow">{eyebrow}</div>
+    <header className="page-heading">
       <h1>{title}</h1>
-      <p>{description}</p>
-    </div>
+      {description && <p>{description}</p>}
+    </header>
   );
 }
 export function EmptyState({

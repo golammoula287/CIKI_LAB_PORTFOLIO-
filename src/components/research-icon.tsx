@@ -17,7 +17,9 @@ const icons = {
   "green-computing": Leaf,
 };
 export function ResearchIcon({ slug }: { slug: string }) {
-  const Icon = icons[slug as keyof typeof icons] || Network;
+  const Icon = Object.hasOwn(icons, slug)
+    ? icons[slug as keyof typeof icons]
+    : Network;
   return (
     <span className="research-icon">
       <Icon size={23} strokeWidth={1.5} aria-hidden="true" />

@@ -43,6 +43,34 @@ test("module schemas reject unsafe URLs and do not carry unrelated private field
   assert.equal(isModule("constructor"), false);
   assert.equal(isModule("people"), true);
 });
+test("people can publish multiple research profile links alongside existing profile fields", () => {
+  const oldProfile = {
+    title: "Researcher",
+    orcid: "0000-0002-1825-0097",
+    website: "https://example.test",
+  };
+  assert.deepEqual(parseContent("PERSON", oldProfile).researchProfiles, []);
+  const researchProfiles = [
+    {
+      label: "ResearchGate",
+      url: "https://www.researchgate.net/profile/example",
+    },
+    {
+      label: "Google Scholar",
+      url: "https://scholar.google.com/citations?user=example",
+    },
+  ];
+  const profile = parseContent("PERSON", { ...oldProfile, researchProfiles });
+  assert.deepEqual(profile.researchProfiles, researchProfiles);
+  assert.equal(profile.orcid, oldProfile.orcid);
+  assert.equal(profile.website, oldProfile.website);
+  assert.throws(() =>
+    parseContent("PERSON", {
+      ...oldProfile,
+      researchProfiles: [{ label: "Unsafe", url: "javascript:alert(1)" }],
+    }),
+  );
+});
 test("pagination rejects malformed and unbounded input", () => {
   assert.equal(pageNumber("-1"), 1);
   assert.equal(pageNumber("2.2"), 1);

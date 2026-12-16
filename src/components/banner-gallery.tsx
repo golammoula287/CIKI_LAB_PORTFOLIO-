@@ -63,8 +63,7 @@ export function BannerGallery({
     return () => window.clearInterval(timer);
   }, [photos, visibleIndex, paused]);
 
-  if (!activePhoto) return null;
-  const title = (activePhoto.title || fallbackTitle).split("\n");
+  const title = (activePhoto?.title || fallbackTitle).split("\n");
 
   return (
     <div
@@ -77,41 +76,43 @@ export function BannerGallery({
           setPaused(false);
       }}
     >
-      <div
-        className="banner-photo-stage"
-        role="img"
-        aria-label={activePhoto.alt || "Featured research image"}
-      >
-        {photos.map((photo, index) => (
-          <picture
-            className={`banner-photo${index === visibleIndex ? " is-active" : ""}`}
-            key={photo.id}
-          >
-            {photo.mobileId && (
-              <source
-                media="(max-width: 760px)"
-                srcSet={`/api/media/${photo.mobileId}`}
+      {activePhoto && (
+        <div
+          className="banner-photo-stage"
+          role="img"
+          aria-label={activePhoto.alt || "Featured research image"}
+        >
+          {photos.map((photo, index) => (
+            <picture
+              className={`banner-photo${index === visibleIndex ? " is-active" : ""}`}
+              key={photo.id}
+            >
+              {photo.mobileId && (
+                <source
+                  media="(max-width: 760px)"
+                  srcSet={`/api/media/${photo.mobileId}`}
+                />
+              )}
+              <Image
+                src={`/api/media/${photo.id}`}
+                alt=""
+                fill
+                sizes="100vw"
+                unoptimized
+                loading="eager"
+                fetchPriority={index === 0 ? "high" : "low"}
+                onLoad={() => markLoaded(index, photo.id)}
               />
-            )}
-            <Image
-              src={`/api/media/${photo.id}`}
-              alt=""
-              fill
-              sizes="100vw"
-              unoptimized
-              loading="eager"
-              fetchPriority={index === 0 ? "high" : "low"}
-              onLoad={() => markLoaded(index, photo.id)}
-            />
-          </picture>
-        ))}
-      </div>
+            </picture>
+          ))}
+        </div>
+      )}
       <div className="intro-copy-layer">
         <div className="container intro-layout">
           <div className="intro-copy">
             <h1>
               {title.map((line, index) => (
-                <span key={`${activePhoto.id}-${index}`}>
+                <span key={`${activePhoto?.id ?? "default"}-${index}`}>
                   {index === title.length - 1 && title.length > 1 ? (
                     <em>{line}</em>
                   ) : (
@@ -126,10 +127,10 @@ export function BannerGallery({
                 Explore our research <ArrowDown size={16} aria-hidden="true" />
               </a>
               <Link
-                href={activePhoto.link || "/members"}
+                href={activePhoto?.link || "/members"}
                 className="intro-link"
               >
-                {activePhoto.link ? "View opportunity" : "Meet the community"}{" "}
+                {activePhoto?.link ? "View opportunity" : "Meet the community"}{" "}
                 <ArrowUpRight size={17} aria-hidden="true" />
               </Link>
             </div>

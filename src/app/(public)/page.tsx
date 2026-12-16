@@ -58,18 +58,14 @@ export default async function Home() {
     <div className="ciki-home">
       <section className="home-opening" aria-label="CIKI at a glance">
         <div className="ciki-intro">
-          {bannerPhotos.length > 0 && (
-            <div className="intro-background">
-              <BannerGallery
-                photos={bannerPhotos}
-                fallbackTitle={home?.data.title || pageDefaults.home.title}
-                description={
-                  home?.data.summary || pageDefaults.home.description
-                }
-                institution={centreName}
-              />
-            </div>
-          )}
+          <div className="intro-background">
+            <BannerGallery
+              photos={bannerPhotos}
+              fallbackTitle={home?.data.title || pageDefaults.home.title}
+              description={home?.data.summary || pageDefaults.home.description}
+              institution={centreName}
+            />
+          </div>
         </div>
         <div className="container home-impact">
           <Link href="/members" className="home-impact-item">
@@ -119,25 +115,19 @@ export default async function Home() {
         tabIndex={-1}
       >
         <div className="editorial-heading">
-          <div>
-            <span className="section-label">01 / RESEARCH</span>
-            <h2>Ideas across disciplines.</h2>
-          </div>
+          <h2>Research areas</h2>
           <p>
             Explore {research.total} research directions, connected by a shared
             curiosity about intelligent computing.
           </p>
         </div>
         <div className="research-directory">
-          {research.entries.map((department, index) => (
+          {research.entries.map((department) => (
             <Link
               key={department.id}
               href={`/research/${department.slug}`}
               className="directory-entry"
             >
-              <span className="directory-number">
-                {String(index + 1).padStart(2, "0")}
-              </span>
               <div>
                 <h3>{department.data.title}</h3>
                 <p>{department.data.summary}</p>
@@ -153,12 +143,7 @@ export default async function Home() {
       <section id="community" className="ciki-community" tabIndex={-1}>
         <div className="container community-layout">
           <div>
-            <span className="section-label">02 / OUR COMMUNITY</span>
-            <h2>
-              Good questions.
-              <br />
-              <em>Shared possibilities.</em>
-            </h2>
+            <h2>Our community</h2>
             <p>
               Discover the people, principles, and research directions that
               shape CIKI.
@@ -204,10 +189,7 @@ export default async function Home() {
         tabIndex={-1}
       >
         <div className="editorial-heading">
-          <div>
-            <span className="section-label">03 / RESEARCH OUTPUT</span>
-            <h2>Knowledge worth sharing.</h2>
-          </div>
+          <h2>Publications and patents</h2>
           <Link href="/achievements" className="editorial-link">
             Explore achievements <ArrowUpRight size={17} aria-hidden="true" />
           </Link>
@@ -232,10 +214,7 @@ export default async function Home() {
       >
         <div className="container">
           <div className="editorial-heading">
-            <div>
-              <span className="section-label">04 / PHOTO GALLERY</span>
-              <h2 id="photo-gallery-title">A closer look at our community.</h2>
-            </div>
+            <h2 id="photo-gallery-title">Photo gallery</h2>
             <Link href="/gallery" className="editorial-link">
               View all albums <ArrowUpRight size={17} aria-hidden="true" />
             </Link>
@@ -280,12 +259,7 @@ export default async function Home() {
         className="container ciki-invitation"
         tabIndex={-1}
       >
-        <span className="section-label">YOUR NEXT CHAPTER</span>
-        <h2>
-          Bring a question.
-          <br />
-          <em>Find your community.</em>
-        </h2>
+        <h2>Join the lab</h2>
         <p>
           Explore membership, research opportunities, and how to get involved.
         </p>

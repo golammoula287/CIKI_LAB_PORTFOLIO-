@@ -15,10 +15,12 @@ export function AchievementAuthors({
   authors,
   entries,
   showAffiliations = false,
+  compact = false,
 }: {
   authors: string;
   entries: AuthorEntry[];
   showAffiliations?: boolean;
+  compact?: boolean;
 }) {
   const names: AuthorEntry[] = entries.length
     ? entries
@@ -28,12 +30,16 @@ export function AchievementAuthors({
         .filter((entry) => entry.name);
 
   if (!names.length) return null;
+  const visibleNames = compact ? names.slice(0, 3) : names;
+  const hiddenCount = names.length - visibleNames.length;
 
   return (
-    <div className="achievement-authors">
-      <span className="achievement-authors-label">Authors</span>
-      <ul>
-        {names.map((author) => {
+    <div
+      className={`achievement-authors${compact ? " achievement-authors-compact" : ""}`}
+    >
+      {!compact && <span className="achievement-authors-label">Authors</span>}
+      <ul aria-label={compact ? "Authors" : undefined}>
+        {visibleNames.map((author) => {
           const profile = author.person;
           const linked =
             profile && !profile.archivedAt && profile.publishedRevisionId;
@@ -50,6 +56,7 @@ export function AchievementAuthors({
             </li>
           );
         })}
+        {hiddenCount > 0 && <li>and {hiddenCount} more</li>}
       </ul>
     </div>
   );

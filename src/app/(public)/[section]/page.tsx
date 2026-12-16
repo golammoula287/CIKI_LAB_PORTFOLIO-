@@ -4,6 +4,7 @@ import { PageHeading, EmptyState } from "@/components/page-heading";
 import { ContentView } from "@/components/content-view";
 import { PeopleFilters } from "@/features/content/people-filters";
 import { ContactForm } from "@/features/contact/contact-form";
+import { PersonCard } from "@/features/content/person-profile";
 import { MediaImage } from "@/components/media-image";
 import { Pagination } from "@/components/pagination";
 import {
@@ -13,7 +14,7 @@ import {
 } from "@/server/services/content";
 import { getDb } from "@/server/db";
 import { getEnv } from "@/lib/env";
-import { pageDefaults } from "@/lib/page-defaults";
+import { pageDefaults, pageTitle } from "@/lib/page-defaults";
 import { pageNumber, valueOf, type SearchParams } from "@/lib/pagination";
 import { positionIsOpen } from "@/features/content/schema";
 import { contentMetadata } from "@/server/services/seo";
@@ -34,10 +35,11 @@ export async function generateMetadata({
   const { section } = await params;
   if (!sections.includes(section)) return {};
   const content = await getPublicContent("PAGE", section);
+  const title = pageTitle(pageDefaults[section], content?.data.title);
   return contentMetadata(
     `/${section}`,
-    pageDefaults[section].title,
-    content?.data,
+    title,
+    content && { ...content.data, title },
   );
 }
 export default async function ContentPage({
@@ -74,8 +76,27 @@ export default async function ContentPage({
         : Promise.resolve([]),
       publicContent("DEPARTMENT", { limit: 1000 }),
     ]);
+    const categoryLabels = new Map(
+      categories.map(({ id, label }) => [id, label]),
+    );
     extra = (
       <>
+        <nav className="filter-tabs" aria-label="People">
+          <Link
+            href="/members"
+            className={section === "members" ? "selected" : undefined}
+            aria-current={section === "members" ? "page" : undefined}
+          >
+            Members
+          </Link>
+          <Link
+            href="/advisory-panel"
+            className={section === "advisory-panel" ? "selected" : undefined}
+            aria-current={section === "advisory-panel" ? "page" : undefined}
+          >
+            Advisory panel
+          </Link>
+        </nav>
         <PeopleFilters
           categories={categories.map((item) => ({
             id: item.id,
@@ -87,31 +108,17 @@ export default async function ContentPage({
           }))}
         />
         {people.entries.length ? (
-          <div className="people-grid">
+          <div className="people-directory">
             {people.entries.map((person) => (
-              <Link
-                className="department-card person-card"
+              <PersonCard
                 href={`/members/${person.slug}`}
                 key={person.id}
-              >
-                {person.data.coverId ? (
-                  <MediaImage
-                    id={person.data.coverId}
-                    alt={person.data.title}
-                    optimized
-                    sizes="(max-width: 580px) 100vw, (max-width: 1000px) 50vw, 33vw"
-                  />
-                ) : (
-                  <span className="person-placeholder" aria-hidden>
-                    {person.data.title.slice(0, 1)}
-                  </span>
-                )}
-                <h2>{person.data.title}</h2>
-                <span className="badge">
-                  {categories.find((c) => c.id === person.data.categoryId)
-                    ?.label || "Advisory panel"}
-                </span>
-              </Link>
+                data={person.data}
+                category={
+                  categoryLabels.get(person.data.categoryId) ||
+                  (person.data.advisory ? "Advisory panel" : undefined)
+                }
+              />
             ))}
           </div>
         ) : (
@@ -126,11 +133,6 @@ export default async function ContentPage({
           page={page}
           total={people.total}
         />
-        {section === "members" && (
-          <Link className="text-link" href="/advisory-panel">
-            Explore the advisory panel →
-          </Link>
-        )}
       </>
     );
   } else if (section === "recruitment") {
@@ -258,51 +260,21 @@ export default async function ContentPage({
         />
       </>
     );
-  } else if (section === "contact")
-    extra = (
-      <div className="content-blocks contact-layout">
-        <ContactForm />
-        <div className="contact-details">
-          <section className="content-block">
-            <h2>Office</h2>
-            <p className="preserve-lines">
-              {settings.office || "Office details will be published here."}
-            </p>
-          </section>
-          <section className="content-block">
-            <h2>Contact details</h2>
-            {settings.phone ? (
-              <p>
-                <a href={`tel:${settings.phone.replace(/[^+\d]/g, "")}`}>
-                  {settings.phone}
-                </a>
-              </p>
-            ) : (
-              <p>Phone details will be published here.</p>
-            )}
-            {settings.email && (
-              <p>
-                <a href={`mailto:${settings.email}`}>{settings.email}</a>
-              </p>
-            )}
-            {settings.socialLinks.map((link) => (
-              <p key={link.url}>
-                <a href={link.url} target="_blank" rel="noopener noreferrer">
-                  {link.label} ↗
-                </a>
-              </p>
-            ))}
-          </section>
-        </div>
-      </div>
-    );
+  } else if (section === "contact") {
+    extra = <ContactForm />;
+  }
   return (
     <div
-      className={`container page-section${section === "recruitment" ? " recruitment-page" : ""}`}
+      className={[
+        "container page-section",
+        section === "recruitment" && "recruitment-page",
+        section === "contact" && "narrow",
+      ]
+        .filter(Boolean)
+        .join(" ")}
     >
       <PageHeading
-        eyebrow={defaults.eyebrow}
-        title={content?.data.title || defaults.title}
+        title={pageTitle(defaults, content?.data.title)}
         description={content?.data.summary || defaults.description}
       />
       {content ? (

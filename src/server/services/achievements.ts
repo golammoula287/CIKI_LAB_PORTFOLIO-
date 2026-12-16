@@ -58,6 +58,38 @@ export function achievementFilter(
       : {}),
   };
 }
+const publicationSelect = {
+  id: true,
+  slug: true,
+  publishedRevision: {
+    select: {
+      title: true,
+      type: true,
+      year: true,
+      status: true,
+      authors: true,
+      venue: true,
+      abstract: true,
+      url: true,
+      authorEntries: {
+        orderBy: { sortOrder: "asc" },
+        select: {
+          id: true,
+          name: true,
+          affiliation: true,
+          person: {
+            select: {
+              slug: true,
+              archivedAt: true,
+              publishedRevisionId: true,
+            },
+          },
+        },
+      },
+    },
+  },
+} satisfies Prisma.AchievementSelect;
+
 export async function getPublishedAchievements(
   query: SearchParams = {},
   page = 1,
@@ -74,37 +106,7 @@ export async function getPublishedAchievements(
       const [entries, total] = await Promise.all([
         getDb().achievement.findMany({
           where,
-          select: {
-            id: true,
-            slug: true,
-            publishedRevision: {
-              select: {
-                title: true,
-                type: true,
-                year: true,
-                status: true,
-                authors: true,
-                venue: true,
-                abstract: true,
-                url: true,
-                authorEntries: {
-                  orderBy: { sortOrder: "asc" },
-                  select: {
-                    id: true,
-                    name: true,
-                    affiliation: true,
-                    person: {
-                      select: {
-                        slug: true,
-                        archivedAt: true,
-                        publishedRevisionId: true,
-                      },
-                    },
-                  },
-                },
-              },
-            },
-          },
+          select: publicationSelect,
           orderBy: [
             { publishedRevision: { year: "desc" } },
             { createdAt: "desc" },
@@ -121,82 +123,30 @@ export async function getPublishedAchievements(
   );
   return read();
 }
-export async function getRecentDepartmentResearch(departmentId?: string) {
+export async function getLatestResearch(departmentId?: string) {
   if (!getEnv().DATABASE_URL) return [];
   const read = unstable_cache(
-    async () =>
+    () =>
       getDb().achievement.findMany({
         where: {
           AND: [
             publicAchievementWhere,
             {
               publishedRevision: {
-                is: {
-                  departments: {
-                    some: {
-                      ...(departmentId ? { departmentId } : {}),
-                      department: {
-                        archivedAt: null,
-                        publishedRevisionId: { not: null },
-                      },
-                    },
-                  },
-                },
+                is: achievementFilter({ department: departmentId }),
               },
             },
           ],
         },
-        select: {
-          id: true,
-          slug: true,
-          publishedRevision: {
-            select: {
-              title: true,
-              type: true,
-              year: true,
-              abstract: true,
-              authors: true,
-              authorEntries: {
-                orderBy: { sortOrder: "asc" },
-                select: {
-                  id: true,
-                  name: true,
-                  affiliation: true,
-                  person: {
-                    select: {
-                      slug: true,
-                      archivedAt: true,
-                      publishedRevisionId: true,
-                    },
-                  },
-                },
-              },
-              departments: {
-                where: {
-                  department: {
-                    archivedAt: null,
-                    publishedRevisionId: { not: null },
-                  },
-                },
-                select: {
-                  department: {
-                    select: {
-                      slug: true,
-                      publishedRevision: { select: { title: true } },
-                    },
-                  },
-                },
-              },
-            },
-          },
-        },
+        select: publicationSelect,
         orderBy: [
           { publishedRevision: { year: "desc" } },
           { publishedRevision: { createdAt: "desc" } },
+          { id: "desc" },
         ],
-        take: 6,
+        take: 3,
       }),
-    ["recent-department-research", departmentId ?? "all"],
+    ["latest-research", departmentId ?? "all"],
     { tags: ["public-achievements", "public-content"], revalidate: 300 },
   );
   return read();

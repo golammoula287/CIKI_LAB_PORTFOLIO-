@@ -158,14 +158,6 @@
 .ciki-output {
   padding-block: 86px;
 }
-.section-label {
-  display: block;
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 1.6px;
-  color: var(--muted);
-  margin-bottom: 20px;
-}
 .editorial-heading {
   display: flex;
   align-items: end;
@@ -191,21 +183,16 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   column-gap: 56px;
+  margin-top: 72px;
   border-top: 1px solid var(--line);
 }
 .directory-entry {
   display: grid;
-  grid-template-columns: 24px 1fr 20px;
+  grid-template-columns: minmax(0, 1fr) 20px;
   align-items: start;
   gap: 18px;
   padding: 28px 0;
   border-bottom: 1px solid var(--line);
-}
-.directory-number {
-  font-size: 10px;
-  line-height: 2.3;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
 }
 .ciki-home .directory-entry h3 {
   font-family: var(--font);
@@ -324,9 +311,6 @@
   max-width: 430px;
   font-size: 14px;
 }
-.ciki-invitation em {
-  color: var(--brand-teal);
-}
 @media (max-width: 800px) {
   .ciki-intro h1 {
     font-size: 62px;
@@ -342,7 +326,7 @@
     column-gap: 28px;
   }
   .directory-entry {
-    grid-template-columns: 20px 1fr 18px;
+    grid-template-columns: minmax(0, 1fr) 18px;
     gap: 10px;
   }
   .community-layout {
@@ -408,12 +392,9 @@
     font-size: 37px;
     letter-spacing: -0.7px;
   }
-  .section-label {
-    margin-bottom: 16px;
-    font-size: 9px;
-  }
   .research-directory {
     grid-template-columns: 1fr;
+    margin-top: 56px;
   }
   .directory-entry {
     padding-block: 23px;
@@ -1179,9 +1160,6 @@
 }
 .ciki-photo-gallery .editorial-heading {
   margin-bottom: 28px;
-}
-.ciki-photo-gallery .editorial-heading .section-label {
-  margin-bottom: 12px;
 }
 .home-gallery-grid {
   display: grid;

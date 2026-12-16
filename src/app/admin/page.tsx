@@ -58,7 +58,6 @@ export default async function Dashboard() {
     <>
       <div className="admin-heading">
         <div>
-          <div className="eyebrow">WORKSPACE / OVERVIEW</div>
           <h1>Hello, {user.name.split(" ")[0]}.</h1>
           <p>Manage the lab’s website and publishing workflow.</p>
         </div>

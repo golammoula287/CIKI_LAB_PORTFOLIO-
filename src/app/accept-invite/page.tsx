@@ -10,7 +10,7 @@ export default function Accept() {
     <main id="main" className="login-page">
       <div className="login-card">
         <Brand />
-        <h1>Set up your access.</h1>
+        <h1>Set up staff access</h1>
         <AcceptInvite />
       </div>
     </main>

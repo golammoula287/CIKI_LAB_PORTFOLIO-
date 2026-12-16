@@ -143,7 +143,7 @@ try {
     .click();
   await expect(visitor).toHaveURL(`${origin}/#research-areas`);
   await expect(
-    visitor.getByRole("heading", { name: "Ideas across disciplines." }),
+    visitor.getByRole("heading", { name: "Research areas", exact: true }),
   ).toBeVisible();
   await visitor.emulateMedia({ reducedMotion: "reduce" });
   expect(
@@ -310,7 +310,8 @@ try {
     visitor.getByRole("img", { name: "A green test image" }),
   ).toBeVisible();
   await visitor.goto(`${origin}/`);
-  await expect(visitor.locator(".banner-gallery")).toHaveCount(0);
+  await expect(visitor.locator(".banner-photo-stage")).toHaveCount(0);
+  await expect(visitor.getByRole("heading", { level: 1 })).toBeVisible();
   await page.getByRole("button", { name: "Archive", exact: true }).click();
   await expect
     .poll(async () =>
@@ -438,7 +439,83 @@ try {
   await expect(
     visitor.getByRole("heading", { name: "Browser-tested research paper" }),
   ).toBeVisible();
+  await visitor.goto(`${origin}/achievements`);
+  const achievementResults = visitor.getByRole("region", {
+    name: "Publication results",
+  });
+  const achievementsFilterToggle = visitor.getByRole("button", {
+    name: "Filters",
+    exact: true,
+  });
+  const publicationStatusFilter = visitor.getByRole("combobox", {
+    name: "Research status",
+    exact: true,
+  });
+  await expect(
+    achievementResults.getByRole("heading", {
+      name: "Browser-tested research paper",
+    }),
+  ).toBeVisible();
+  await expect(publicationStatusFilter).toBeHidden();
+  await achievementsFilterToggle.click();
+  await publicationStatusFilter.selectOption("ACCEPTED");
+  await visitor
+    .getByRole("button", { name: "Apply filters", exact: true })
+    .click();
+  await visitor.waitForURL(
+    (url) => url.searchParams.get("status") === "ACCEPTED",
+  );
+  await expect(
+    visitor.getByRole("button", { name: "Filters (1)", exact: true }),
+  ).toBeVisible();
+  await expect(
+    achievementResults.getByRole("heading", {
+      name: "Browser-tested research paper",
+    }),
+  ).toBeVisible();
+  await visitor.getByRole("link", { name: "Clear search and filters" }).click();
+  await visitor.waitForURL(`${origin}/achievements`);
   console.log("PASS achievement author editor and publication");
+  await visitor.goto(`${origin}/research`);
+  const researchAreas = visitor.getByRole("region", { name: "Research areas" });
+  const latestPublications = visitor.getByRole("region", {
+    name: "Latest publications",
+  });
+  await expect(
+    researchAreas.getByRole("link", {
+      name: "Computer Vision & Image Processing",
+    }),
+  ).toBeVisible();
+  await expect(
+    latestPublications.getByRole("link", {
+      name: "Browser-tested research paper",
+    }),
+  ).toBeVisible();
+  await researchAreas.getByRole("link", { name: "All departments" }).click();
+  await visitor
+    .getByRole("searchbox", { name: "Search departments" })
+    .fill("computer vision");
+  await visitor.getByRole("button", { name: "Search", exact: true }).click();
+  const departmentDirectory = visitor.getByRole("region", {
+    name: "Department directory",
+  });
+  await expect(departmentDirectory.locator(".research-area-row")).toHaveCount(
+    1,
+  );
+  await departmentDirectory
+    .getByRole("link", { name: "Computer Vision & Image Processing" })
+    .click();
+  await expect(
+    visitor.getByRole("heading", { name: "Researchers" }),
+  ).toBeVisible();
+  await expect(
+    visitor
+      .getByRole("region", { name: "Latest publications" })
+      .getByText("No publications are linked to this department yet."),
+  ).toBeVisible();
+  console.log(
+    "PASS research overview, department search, and scoped publications",
+  );
   await page.goto(`${origin}/admin/settings`);
   await page
     .getByLabel("Official lab name", { exact: true })
@@ -446,6 +523,18 @@ try {
   await page
     .getByLabel("Office address", { exact: true })
     .fill("Test office, isolated database");
+  await page
+    .getByLabel("Public phone", { exact: true })
+    .fill("+880 1234 567890");
+  await page
+    .getByLabel("Public email", { exact: true })
+    .fill("lab@example.test");
+  const socialFields = page.getByRole("group", { name: "Social links" });
+  await socialFields.getByRole("button", { name: "Add social link +" }).click();
+  await socialFields.getByLabel("Label", { exact: true }).fill("Lab news");
+  await socialFields
+    .getByLabel("URL", { exact: true })
+    .fill("https://example.test/news");
   await page.getByRole("button", { name: "Save and publish settings" }).click();
   await expect(page.locator(".admin-toast.success").last()).toContainText(
     "Settings published.",
@@ -461,10 +550,36 @@ try {
     )
     .toBe(1);
   await visitor.goto(`${origin}/contact`);
+  const contactPage = visitor.getByRole("main");
   await expect(
-    visitor.getByText("Test office, isolated database"),
+    contactPage.getByRole("button", { name: "Send message", exact: true }),
   ).toBeVisible();
-  console.log("PASS settings publication and contact data");
+  await expect(
+    contactPage.getByText("Test office, isolated database"),
+  ).toHaveCount(0);
+  await expect(
+    contactPage.locator('a[href^="tel:"], a[href^="mailto:"]'),
+  ).toHaveCount(0);
+  await expect(contactPage.getByRole("link", { name: "Lab news" })).toHaveCount(
+    0,
+  );
+  const footer = visitor.getByRole("contentinfo");
+  await expect(
+    footer.getByText("Test office, isolated database"),
+  ).toBeVisible();
+  await expect(
+    footer.getByRole("link", { name: "+880 1234 567890" }),
+  ).toHaveAttribute("href", "tel:+8801234567890");
+  await expect(
+    footer.getByRole("link", { name: "lab@example.test" }),
+  ).toHaveAttribute("href", "mailto:lab@example.test");
+  await expect(footer.getByRole("link", { name: "Lab news" })).toHaveAttribute(
+    "href",
+    "https://example.test/news",
+  );
+  console.log(
+    "PASS contact form page and published details in the shared footer",
+  );
   await page.goto(`${origin}/admin/users`);
   await page
     .getByLabel("Recipient name", { exact: true })

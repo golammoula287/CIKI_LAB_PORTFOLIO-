@@ -82,6 +82,7 @@ export const safeUrl = z.union([
 ]);
 const short = z.string().trim().max(300);
 const text = z.string().trim().max(20000);
+export const MAX_RESEARCH_PROFILES = 12;
 export const contentSchema = z.object({
   title: short.min(2),
   summary: z.string().trim().max(1200).default(""),
@@ -109,6 +110,19 @@ export const contentSchema = z.object({
     ])
     .default(""),
   website: safeUrl.default(""),
+  researchProfiles: z
+    .array(
+      z.object({
+        label: z.string().trim().min(1).max(80),
+        url: z
+          .string()
+          .trim()
+          .max(500)
+          .pipe(z.url({ protocol: /^https?$/ })),
+      }),
+    )
+    .max(MAX_RESEARCH_PROFILES)
+    .default([]),
   coverId: z.string().max(100).default(""),
   eligibility: text.default(""),
   benefits: text.default(""),
@@ -167,6 +181,7 @@ export function parseContent(kind: Kind, value: unknown): ContentData {
               phone: parsed.phone,
               orcid: parsed.orcid,
               website: parsed.website,
+              researchProfiles: parsed.researchProfiles,
               coverId: parsed.coverId,
             }
           : kind === "POSITION"

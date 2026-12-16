@@ -41,6 +41,9 @@ export async function saveContentAction(
         : "",
       sections: JSON.parse(String(form.get("sections") || "[]")),
       photos,
+      researchProfiles: JSON.parse(
+        String(form.get("researchProfiles") || "[]"),
+      ),
       departmentIds: form.getAll("departmentIds").map(String),
     };
     id = await saveContent(getDb(), user.id, {
