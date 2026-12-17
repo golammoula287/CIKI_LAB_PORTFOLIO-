@@ -80,9 +80,7 @@ export function PersonProfile({
       ...data.researchProfiles,
     ].map((link) => [link.url, link]),
   );
-  const phoneUrl = data.phone.replace(/[^+\d]/g, "");
-  const hasDetails =
-    links.size > 0 || departments.length > 0 || data.email || phoneUrl;
+  const hasDetails = links.size > 0 || departments.length > 0 || data.email;
   const hasBiography = data.body || data.sections.length > 0;
 
   return (
@@ -162,20 +160,13 @@ export function PersonProfile({
                 </ul>
               </section>
             )}
-            {(data.email || phoneUrl) && (
+            {data.email && (
               <section>
                 <SectionHeading>Contact</SectionHeading>
                 <ul>
-                  {data.email && (
-                    <li>
-                      <a href={`mailto:${data.email}`}>{data.email}</a>
-                    </li>
-                  )}
-                  {phoneUrl && (
-                    <li>
-                      <a href={`tel:${phoneUrl}`}>{data.phone}</a>
-                    </li>
-                  )}
+                  <li>
+                    <a href={`mailto:${data.email}`}>{data.email}</a>
+                  </li>
                 </ul>
               </section>
             )}

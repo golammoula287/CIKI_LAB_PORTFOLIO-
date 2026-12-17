@@ -12,7 +12,7 @@ export function ContactForm() {
 
   return (
     <section
-      className="contact-form-section"
+      className="contact-form-section content-block"
       aria-labelledby="contact-form-title"
     >
       <h2 id="contact-form-title">Send us a message</h2>
