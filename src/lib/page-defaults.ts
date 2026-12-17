@@ -44,7 +44,8 @@ export const pageDefaults: Record<string, PageDefaults> = {
   contact: {
     title: "Get in touch",
     legacyTitle: "Start a conversation.",
-    description: "Get in touch with the lab.",
+    description:
+      "For questions, collaborations, or general enquiries, send the lab a message.",
   },
   research: {
     title: "Research",

@@ -50,6 +50,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
               url: `${origin}/research/${c.slug}/research`,
               lastModified: c.updatedAt,
             },
+            {
+              url: `${origin}/research/${c.slug}/researchers`,
+              lastModified: c.updatedAt,
+            },
           ]
         : []),
     ]),

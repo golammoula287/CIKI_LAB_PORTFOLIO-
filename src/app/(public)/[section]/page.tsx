@@ -150,7 +150,6 @@ export default async function ContentPage({
     ]);
     extra = (
       <>
-        <h2>Research opportunities</h2>
         <PublicPositionFilters query={query} />
         {positions.entries.length ? (
           <div className="content-blocks">

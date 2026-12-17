@@ -11,7 +11,10 @@ export function ContactForm() {
   );
 
   return (
-    <section className="content-block" aria-labelledby="contact-form-title">
+    <section
+      className="contact-form-section"
+      aria-labelledby="contact-form-title"
+    >
       <h2 id="contact-form-title">Send us a message</h2>
       <div aria-live="polite">
         {state.sent && (

@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { ArrowLeft, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { ResearchAreaList } from "@/components/research-area-list";
+import { ResearchModeNav } from "@/components/research-mode-nav";
 import { PageHeading } from "@/components/page-heading";
 import { Pagination } from "@/components/pagination";
 import { publicContent } from "@/server/services/content";
@@ -28,15 +29,13 @@ export default async function ResearchDepartments({
 
   return (
     <div className="container page-section research-page research-departments-page">
-      <Link className="research-breadcrumb" href="/research">
-        <ArrowLeft size={15} aria-hidden="true" /> Research
-      </Link>
       <PageHeading
         title="Research departments"
-        description="Explore the areas of research at the lab and meet the people behind them."
+        description="Choose a department to see its researchers and research."
       />
+      <ResearchModeNav selected="departments" />
       <section
-        className="research-panel research-department-directory"
+        className="research-department-directory"
         aria-label="Department directory"
       >
         <div className="research-directory-toolbar">

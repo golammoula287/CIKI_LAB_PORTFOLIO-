@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { notFound } from "next/navigation";
+import { PageHeading } from "@/components/page-heading";
 import { getPublicContent } from "@/server/services/content";
 import { getPublishedAchievements } from "@/server/services/achievements";
 import { contentMetadata } from "@/server/services/seo";
@@ -41,38 +42,36 @@ export default async function DepartmentResearch({
   );
 
   return (
-    <section
-      className="research-panel department-publications"
-      aria-labelledby="department-research-heading"
-    >
-      <div className="research-panel-heading">
-        <h2 id="department-research-heading">Department publications</h2>
-        <Link className="research-section-link" href={`/research/${slug}`}>
-          Department overview <ArrowRight size={15} aria-hidden="true" />
-        </Link>
-      </div>
-      {research.entries.length ? (
-        <ResearchPublicationList entries={research.entries} />
-      ) : (
-        <div className="research-panel-message">
-          <p>
+    <>
+      <Link className="research-breadcrumb" href={`/research/${slug}`}>
+        <ArrowLeft size={15} aria-hidden="true" /> {department.data.title}
+      </Link>
+      <PageHeading
+        title={`Research in ${department.data.title}`}
+        description="Research and publications linked to this department."
+      />
+      <section
+        className="department-publications"
+        aria-label="Department research"
+      >
+        {research.entries.length ? (
+          <ResearchPublicationList entries={research.entries} catalog />
+        ) : (
+          <p className="research-results-empty">
             {research.total
-              ? "No publications on this page."
-              : "No publications are linked to this department yet."}
+              ? "No research items on this page."
+              : "No research is linked to this department yet."}
           </p>
-          <Link className="research-section-link" href="/achievements">
-            All publications <ArrowRight size={15} aria-hidden="true" />
-          </Link>
-        </div>
-      )}
-      {(page > 1 || research.total > PAGE_SIZE) && (
-        <Pagination
-          path={`/research/${slug}/research`}
-          params={query}
-          page={page}
-          total={research.total}
-        />
-      )}
-    </section>
+        )}
+        {(page > 1 || research.total > PAGE_SIZE) && (
+          <Pagination
+            path={`/research/${slug}/research`}
+            params={query}
+            page={page}
+            total={research.total}
+          />
+        )}
+      </section>
+    </>
   );
 }
