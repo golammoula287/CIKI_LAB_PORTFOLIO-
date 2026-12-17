@@ -6,12 +6,21 @@ export function pageNumber(value: string | string[] | undefined) {
   const n = Number(valueOf(value));
   return Number.isSafeInteger(n) && n > 0 ? Math.min(n, 100000) : 1;
 }
-export const PAGE_SIZE = 20;
-export function pageHref(path: string, params: SearchParams, page: number) {
+export const PAGE_SIZE = 12;
+export function pageHref(
+  path: string,
+  params: SearchParams,
+  page: number,
+  pageParam = "page",
+) {
   const query = new URLSearchParams();
   for (const [key, value] of Object.entries(params))
-    if (typeof value === "string" && value && key !== "page")
+    if (
+      typeof value === "string" &&
+      value &&
+      key !== pageParam
+    )
       query.set(key, value);
-  query.set("page", String(page));
+  query.set(pageParam, String(page));
   return `${path}?${query}`;
 }

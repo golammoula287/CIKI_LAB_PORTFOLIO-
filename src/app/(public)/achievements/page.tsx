@@ -67,7 +67,7 @@ export default async function Achievements({
         }))}
       />
       <section
-        className="research-panel achievement-results"
+        className="achievement-results"
         aria-label="Publication results"
       >
         <div className="achievement-results-heading">

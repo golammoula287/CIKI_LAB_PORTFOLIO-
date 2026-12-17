@@ -5,11 +5,13 @@ export function Pagination({
   params,
   page,
   total,
+  pageParam = "page",
 }: {
   path: string;
   params: SearchParams;
   page: number;
   total: number;
+  pageParam?: string;
 }) {
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   return (
@@ -19,10 +21,14 @@ export function Pagination({
       </span>
       <div>
         {page > 1 && (
-          <Link href={pageHref(path, params, page - 1)}>← Previous</Link>
+          <Link href={pageHref(path, params, page - 1, pageParam)}>
+            ← Previous
+          </Link>
         )}
         {page < pages && (
-          <Link href={pageHref(path, params, page + 1)}>Next →</Link>
+          <Link href={pageHref(path, params, page + 1, pageParam)}>
+            Next →
+          </Link>
         )}
       </div>
     </nav>

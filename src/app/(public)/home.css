@@ -1266,3 +1266,39 @@
     transition: none;
   }
 }
+
+.ciki-home .ciki-intro h1 {
+  font-size: clamp(38px, 4.8vw, 64px);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+.ciki-home h2 {
+  font-size: clamp(26px, 3vw, 38px);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+.ciki-content {
+  padding-top: 32px;
+}
+.ciki-research,
+.ciki-output,
+.ciki-community,
+.ciki-photo-gallery {
+  padding-block: clamp(40px, 5vw, 64px);
+}
+.editorial-heading {
+  gap: clamp(20px, 3vw, 32px);
+  margin-bottom: 24px;
+}
+.research-directory {
+  margin-top: 48px;
+}
+.directory-entry {
+  padding-block: 20px;
+}
+.community-layout {
+  gap: clamp(24px, 5vw, 56px);
+}
+.ciki-invitation {
+  padding-block: 16px 56px;
+}

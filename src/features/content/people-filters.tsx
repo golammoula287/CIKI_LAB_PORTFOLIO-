@@ -78,7 +78,11 @@ export function PeopleFilters({
         <SlidersHorizontal size={16} aria-hidden="true" />
         Filters{activeFilters > 0 && ` (${activeFilters})`}
       </button>
-      <div className="people-filter-options" id={filterPanelId}>
+      <div
+        className="people-filter-options"
+        id={filterPanelId}
+        hidden={!showFilters}
+      >
         <label className="field">
           <span>Membership</span>
           <select

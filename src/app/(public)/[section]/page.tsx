@@ -3,6 +3,7 @@ import Link from "next/link";
 import { PageHeading, EmptyState } from "@/components/page-heading";
 import { ContentView } from "@/components/content-view";
 import { PeopleFilters } from "@/features/content/people-filters";
+import { PublicPositionFilters } from "@/features/recruitment/public-filters";
 import { ContactForm } from "@/features/contact/contact-form";
 import { PersonCard } from "@/features/content/person-profile";
 import { MediaImage } from "@/components/media-image";
@@ -15,7 +16,12 @@ import {
 import { getDb } from "@/server/db";
 import { getEnv } from "@/lib/env";
 import { pageDefaults, pageTitle } from "@/lib/page-defaults";
-import { pageNumber, valueOf, type SearchParams } from "@/lib/pagination";
+import {
+  PAGE_SIZE,
+  pageNumber,
+  valueOf,
+  type SearchParams,
+} from "@/lib/pagination";
 import { positionIsOpen } from "@/features/content/schema";
 import { contentMetadata } from "@/server/services/seo";
 const sections = [
@@ -137,27 +143,15 @@ export default async function ContentPage({
     );
   } else if (section === "recruitment") {
     const showAll = valueOf(query.status) === "all";
+    const faqPage = pageNumber(query.faqPage);
     const [positions, faqs] = await Promise.all([
       publicContent("POSITION", { page, q, open: !showAll }),
-      publicContent("FAQ", { limit: 1000 }),
+      publicContent("FAQ", { page: faqPage }),
     ]);
     extra = (
       <>
         <h2>Research opportunities</h2>
-        <form className="filter-form">
-          <label className="field">
-            Search positions
-            <input name="q" defaultValue={q} />
-          </label>
-          <label className="field">
-            Status
-            <select name="status" defaultValue={showAll ? "all" : "open"}>
-              <option value="open">Open positions</option>
-              <option value="all">All positions</option>
-            </select>
-          </label>
-          <button className="button secondary">Filter</button>
-        </form>
+        <PublicPositionFilters query={query} />
         {positions.entries.length ? (
           <div className="content-blocks">
             {positions.entries.map((p) => (
@@ -207,6 +201,15 @@ export default async function ContentPage({
           ))
         ) : (
           <p>Recruitment FAQs will be published here.</p>
+        )}
+        {(faqPage > 1 || faqs.total > PAGE_SIZE) && (
+          <Pagination
+            path="/recruitment"
+            params={query}
+            page={faqPage}
+            pageParam="faqPage"
+            total={faqs.total}
+          />
         )}
       </>
     );
