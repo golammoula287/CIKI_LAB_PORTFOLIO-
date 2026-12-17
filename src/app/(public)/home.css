@@ -1302,3 +1302,213 @@
 .ciki-invitation {
   padding-block: 16px 56px;
 }
+
+@media (max-width: 760px) {
+  .ciki-content {
+    padding-top: 24px;
+  }
+  .ciki-research,
+  .ciki-output,
+  .ciki-community,
+  .ciki-photo-gallery {
+    padding-block: 42px;
+  }
+  .editorial-heading {
+    align-items: flex-start;
+    margin-bottom: 20px;
+  }
+  .research-directory {
+    margin-top: 34px;
+  }
+}
+
+@media (max-width: 580px) {
+  .ciki-content {
+    padding-top: 16px;
+  }
+  .ciki-research,
+  .ciki-output,
+  .ciki-community,
+  .ciki-photo-gallery {
+    padding-block: 34px;
+  }
+  .editorial-heading {
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .ciki-invitation {
+    padding-block: 10px 36px;
+  }
+  .home-gallery-card {
+    padding: 10px;
+  }
+}
+
+@media (max-width: 760px) {
+  .ciki-home .home-opening {
+    min-height: auto;
+    padding-top: 8px;
+  }
+  .ciki-home .home-impact {
+    margin-top: 0;
+    border-top: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .ciki-home .home-sections {
+    position: sticky;
+    top: var(--site-header-height, 76px);
+    z-index: 20;
+  }
+  .ciki-home .home-sections .container {
+    justify-content: flex-start;
+    gap: 8px;
+    min-height: 54px;
+    padding-block: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .ciki-home .home-sections .container::-webkit-scrollbar {
+    display: none;
+  }
+  .ciki-home .home-sections a {
+    min-height: 38px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: #fff;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 580px) {
+  .ciki-home .ciki-intro {
+    width: calc(100% - 32px);
+    height: clamp(390px, 72svh, 470px);
+    min-height: 0;
+    margin: 16px auto 10px;
+    padding: 24px 0 46px;
+    border-radius: 16px;
+  }
+  .ciki-home .intro-layout {
+    padding-inline: 20px;
+  }
+  .ciki-home .hero-kicker {
+    margin-bottom: 12px;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+  }
+  .ciki-home .ciki-intro h1 {
+    max-width: 12ch;
+    margin-bottom: 12px;
+    font-size: clamp(32px, 9vw, 40px);
+    line-height: 1.08;
+    letter-spacing: -0.8px;
+  }
+  .ciki-home .intro-description {
+    max-width: 38ch;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .ciki-home .intro-actions {
+    display: flex;
+    align-items: stretch;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 17px;
+  }
+  .ciki-home .intro-actions > a {
+    width: 100%;
+    min-height: 44px;
+    font-size: 12px;
+  }
+  .ciki-home .intro-actions .button.primary {
+    padding-inline: 15px;
+  }
+  .ciki-home .intro-actions .intro-link {
+    border: 0;
+    background: transparent;
+    padding-inline: 12px;
+  }
+  .ciki-home .intro-institution {
+    max-width: 34ch;
+    margin-top: 14px;
+    font-size: 10px;
+    line-height: 1.45;
+  }
+  .ciki-home .intro-background .banner-slide-controls {
+    right: 18px;
+    bottom: 16px;
+  }
+  .ciki-home .home-impact-item {
+    min-height: 74px;
+    padding: 12px 8px;
+  }
+  .ciki-home .home-impact-item strong {
+    font-size: 23px;
+  }
+  .ciki-home .home-impact-item span {
+    font-size: 10px;
+  }
+  .ciki-home .editorial-heading {
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .ciki-home .editorial-heading > p {
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .ciki-home .research-directory {
+    margin-top: 30px;
+  }
+  .ciki-home .directory-entry {
+    padding-block: 17px;
+  }
+  .ciki-home .community-layout {
+    gap: 22px;
+  }
+  .ciki-home .community-layout > div > p {
+    margin-top: 12px;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .ciki-home .community-directory a {
+    padding-block: 15px;
+  }
+  .ciki-home .publication-directory a {
+    min-height: 104px;
+    padding: 16px 12px;
+    gap: 14px;
+  }
+  .ciki-home .publication-directory h3 {
+    line-height: 1.3;
+  }
+  .ciki-home .ciki-invitation h2 {
+    font-size: clamp(32px, 9vw, 40px);
+    line-height: 1.12;
+  }
+  .ciki-home .home-impact {
+    gap: 0;
+    overflow: visible;
+    border: 0;
+  }
+  .ciki-home .home-impact-item,
+  .ciki-home .home-impact-item:nth-child(n) {
+    min-height: 78px;
+    gap: 5px;
+    padding: 14px 8px;
+    border: 0;
+    background: transparent;
+  }
+  .ciki-home .home-impact-item:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+  .ciki-home .home-impact-item strong {
+    font-size: 24px;
+    line-height: 1;
+  }
+  .ciki-home .home-impact-item span {
+    max-width: 15ch;
+    font-size: 10px;
+    line-height: 1.3;
+  }
+}
